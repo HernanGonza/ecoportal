@@ -43,11 +43,12 @@ export function crearTarjetas({ pool, sesiones, emisor, personal, config, log, f
   const frescura = config.tarjetas.cacheSeg * 1000;
   const fresca = (e) => e && typeof e.ts === 'number' && ahora() - e.ts < frescura;
 
-  function vista(s, entrada) {
+  function vista(s, entrada, correo = '') {
     const base = {
       id: s.id, nombre: s.nombre, descripcion: s.descripcion, icono: s.icono,
       siempre_visible: s.siempre_visible, rol: null,
     };
+    if (s.solo_enlace) return { ...base, estado: 'disponible', pendiente: false, enlace: s.url_login.replace('{correo}', encodeURIComponent(correo)) };
     if (!fresca(entrada)) {
       return { ...base, estado: s.siempre_visible ? 'disponible' : 'consultando', pendiente: true };
     }
@@ -92,11 +93,12 @@ export function crearTarjetas({ pool, sesiones, emisor, personal, config, log, f
       const sistemas = await sistemasActivos(pool, opts);
       const cache = forzar ? {} : sesion.cache ?? {};
       if (forzar) await sesiones.guardarCache(sesion.idHash, {});
-      return sistemas.map((s) => vista(s, cache[s.id]));
+      return sistemas.map((s) => vista(s, cache[s.id], sesion.email));
     },
 
     /** Consulta un sistema (usa caché de 10 min salvo `forzar`). */
     async consultar(sesion, s, { forzar = false } = {}) {
+      if (s.solo_enlace) return vista(s, undefined, sesion.email);
       const previa = sesion.cache?.[s.id];
       if (!forzar && fresca(previa)) return vista(s, previa);
       const entrada = await consultarRemoto(s, sesion);

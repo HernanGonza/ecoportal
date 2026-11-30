@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Logo from './Logo.jsx';
+import BotonTema from './BotonTema.jsx';
 import Icono from './Iconos.jsx';
+import { mensaje } from './mensajes.js';
 import misiones from './assets/misiones-gobierno.svg';
 
 const TIMEOUT_CLIENTE = 5000; // el servidor ya corta a 3 s; esto es solo una red de seguridad
@@ -12,8 +14,9 @@ const conTimeout = (p) =>
 export default function Botonera({ api, sesion, enviar, onSalir }) {
   const [tarjetas, setTarjetas] = useState(null); // lista en el orden del servidor
   const [pendientes, setPendientes] = useState(0);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(false); // no se pudo cargar la lista
   const volverHecho = useRef(false);
+  const cargarRef = useRef(null);
   const ronda = useRef(0); // descarta respuestas de una ronda anterior (Actualizar)
 
   // Lanza una consulta por tarjeta; cada una se pinta al responder.
@@ -36,16 +39,22 @@ export default function Botonera({ api, sesion, enviar, onSalir }) {
   }, [api]);
 
   const cargar = useCallback(async () => {
-    setError(null);
+    setError(false);
+    const fallo = async () => {
+      setError(true);
+      const r = await mensaje('No pudimos cargar tus sistemas', 'Revisá tu conexión y probá de nuevo.', { boton: 'Reintentar', cancelar: 'Cerrar' });
+      if (r.isConfirmed) cargarRef.current();
+    };
     try {
       const r = await api.tarjetas();
-      if (!r.ok || !Array.isArray(r.data?.tarjetas)) return setError('No pudimos cargar tus sistemas.');
+      if (!r.ok || !Array.isArray(r.data?.tarjetas)) return fallo();
       setTarjetas(r.data.tarjetas);
       consultar(r.data.tarjetas, false);
     } catch {
-      setError('No pudimos cargar tus sistemas.');
+      fallo();
     }
   }, [api, consultar]);
+  cargarRef.current = cargar;
 
   useEffect(() => { cargar(); }, [cargar]);
 
@@ -54,13 +63,12 @@ export default function Botonera({ api, sesion, enviar, onSalir }) {
   // Nombre fijo por sistema: un segundo clic reutiliza su pestaña. Sin opener: el sistema no controla al portal.
   // `?volver` (nueva=false) no es un clic: se queda en la misma pestaña.
   const abrir = useCallback(async (id, nueva = false) => {
-    setError(null);
     const destino = nueva ? `sso-${id}` : undefined;
     let ventana = null;
     if (destino) {
       try { ventana = window.open('', destino); if (ventana) ventana.opener = null; } catch { ventana = null; }
     }
-    const fallo = () => { try { ventana?.close(); } catch { /* nada */ } setError('No pudimos abrir el sistema. Probá de nuevo.'); };
+    const fallo = () => { try { ventana?.close(); } catch { /* nada */ } mensaje('No pudimos abrir el sistema', 'Probá de nuevo.'); };
     try {
       const r = await api.entrar(id);
       if (!r.ok || !r.data?.token) return fallo();
@@ -89,39 +97,44 @@ export default function Botonera({ api, sesion, enviar, onSalir }) {
 
   return (
     <div className="botonera-pagina">
-    <main className="botonera">
       <header className="cabecera">
         <Logo className="logo-cabecera" />
         <div className="acciones">
+          <BotonTema />
           <button type="button" className="secundario" onClick={() => tarjetas && consultar(tarjetas, true)} disabled={pendientes > 0}>Actualizar</button>
           <button type="button" className="secundario" onClick={onSalir}>Cerrar sesión</button>
         </div>
       </header>
+    <main className="botonera">
       <div className="saludo">
         <h1>Hola, {nombre}</h1>
         <p className="sub">Estos son tus sistemas</p>
       </div>
 
-      {error && <p role="alert" className="error">{error}</p>}
       {!tarjetas && !error && <p role="status" className="sub">Cargando…</p>}
 
       <ul className="grilla">
         {visibles.map((t) => {
           const gris = t.estado === 'no_disponible';
           const titulo = t.rol ? `${t.nombre} · ${t.rol}` : t.nombre;
+          const contenido = (
+            <>
+              <Icono icono={t.icono} />
+              <span className="nombre">{titulo}</span>
+              <span className="desc">{t.descripcion}</span>
+              {gris && <span className="nodisp">No disponible</span>}
+            </>
+          );
           return (
             <li key={t.id}>
-              <button
-                type="button"
-                className={`tarjeta${gris ? ' gris' : ''}`}
-                disabled={gris}
-                onClick={() => abrir(t.id, true)}
-              >
-                <Icono icono={t.icono} />
-                <span className="nombre">{titulo}</span>
-                <span className="desc">{t.descripcion}</span>
-                {gris && <span className="nodisp">No disponible</span>}
-              </button>
+              {t.enlace ? (
+                // Sin ingreso único: se abre el sistema, que pide su propia contraseña.
+                <a className="tarjeta" href={t.enlace} target={`sso-${t.id}`} rel="noopener noreferrer">{contenido}</a>
+              ) : (
+                <button type="button" className={`tarjeta${gris ? ' gris' : ''}`} disabled={gris} onClick={() => abrir(t.id, true)}>
+                  {contenido}
+                </button>
+              )}
             </li>
           );
         })}
@@ -129,6 +142,7 @@ export default function Botonera({ api, sesion, enviar, onSalir }) {
       {pendientes > 0 && <p className="buscando" role="status">Buscando más sistemas…</p>}
     </main>
     <footer className="pie">
+      <p><strong>ECOportal</strong> · Ministerio de Ecología y Recursos Naturales Renovables de Misiones</p>
       <img src={misiones} alt="Misiones, Gobierno de la Provincia" className="pie-misiones" />
     </footer>
     </div>

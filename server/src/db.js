@@ -20,12 +20,13 @@ export async function migrar(pool) {
 
 // Semillas de sso_sistemas. URLs desde el entorno (valores de prueba locales si faltan).
 export async function sembrarSistemas(pool, env = process.env) {
+  if (env.SEMBRAR_SISTEMAS === 'no') return; // el entorno carga sus propios sistemas (ver scripts/dev.mjs)
   const u = (k, d) => env[k] || d;
   const filas = [
     ['personal', 'Personal', 'Legajo, licencias y datos del empleado.', 'users',
       u('SISTEMA_PERSONAL_URL_LOGIN', 'http://localhost:4101/sso/login'),
       u('SISTEMA_PERSONAL_URL_ACCESO', 'http://localhost:4101/sso/acceso'), true],
-    ['wiki', 'Wiki', 'Documentación y procedimientos internos.', 'book',
+    ['wiki', 'ECOwiki', 'Documentación y procedimientos internos.', 'book',
       u('SISTEMA_WIKI_URL_LOGIN', 'http://localhost:4102/sso/login'),
       u('SISTEMA_WIKI_URL_ACCESO', 'http://localhost:4102/sso/acceso'), true],
     ['pesca', 'Pesca', 'Permisos y registros de pesca.', 'fish',

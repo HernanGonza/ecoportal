@@ -189,7 +189,7 @@ export function crearApp(deps) {
     return l.permitido ? next() : demasiados(res, l);
   }, async (req, res) => {
     const s = await sistemaActivo(pool, req.params.id, optsSis);
-    if (!s) return res.status(404).json({ error: 'sistema' });
+    if (!s || s.solo_enlace) return res.status(404).json({ error: 'sistema' });
     const r = await resolverCorreo(personal, req.sesion.email);
     if (r.estado !== 'ok' || !r.empleado.activo) {
       log('entrar_rechazado', { motivo: r.estado, sistema: s.id });

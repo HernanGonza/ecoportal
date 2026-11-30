@@ -38,8 +38,8 @@ const conSesion = () => {
 async function completarIngreso(email, clave = 'clave-prueba', conCaptcha = true) {
   const user = userEvent.setup();
   await screen.findByRole('heading', { name: 'Ingresar' });
-  await user.type(screen.getByLabelText('Correo'), email);
-  await user.type(screen.getByLabelText('Clave'), clave);
+  await user.type(screen.getByLabelText('Correo electrónico'), email);
+  await user.type(screen.getByLabelText('Contraseña'), clave);
   if (conCaptcha) {
     fireEvent(document.querySelector('altcha-widget'), new CustomEvent('statechange', { detail: { state: 'verified', payload: 'tok' } }));
   }
@@ -55,7 +55,7 @@ beforeEach(() => {
 describe('Ingreso', () => {
   it('muestra el texto del panel y el formulario', async () => {
     render(<App api={crearApi().api} />);
-    expect(await screen.findByText('Todos los sistemas del Ministerio, con un solo ingreso.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Todos los sistemas del Ministerio\s?, con un solo ingreso\./ })).toBeInTheDocument();
     expect(screen.getByText('Con tu cuenta del Ministerio.')).toBeInTheDocument();
   });
 
@@ -63,14 +63,14 @@ describe('Ingreso', () => {
     const { api } = crearApi();
     render(<App api={api} />);
     await completarIngreso('ana@ecologia.test', 'clave-prueba', false);
-    expect(await screen.findByRole('alert')).toHaveTextContent('verificación');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('verificación');
     expect(api.ingreso).not.toHaveBeenCalled();
   });
 
   it('correo no encontrado: mensaje y enlace al registro', async () => {
     render(<App api={crearApi().api} />);
     await completarIngreso('nadie@ecologia.test');
-    const a = await screen.findByRole('alert');
+    const a = await screen.findByRole('dialog');
     expect(a).toHaveTextContent('No encontramos tu correo');
     expect(screen.getByRole('link', { name: /Registrate/ })).toHaveAttribute('href', 'https://personal.example/registro');
   });
@@ -80,20 +80,21 @@ describe('Ingreso', () => {
     render(<App api={crearApi().api} />);
     await screen.findByRole('heading', { name: 'Ingresar' });
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('No encontramos tu correo');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('No encontramos tu correo');
   });
 
   it('correo duplicado: mensaje de contacto', async () => {
     render(<App api={crearApi().api} />);
     await completarIngreso('doble@ecologia.test');
-    const a = await screen.findByRole('alert');
-    expect(a).toHaveTextContent('Tu correo figura más de una vez. Contactate con el equipo de desarrollo: desarrollo@ecologia.misiones.gob.ar');
+    const a = await screen.findByRole('dialog');
+    expect(a).toHaveTextContent('Tu correo figura más de una vez');
+    expect(a).toHaveTextContent('Contactate con el equipo de desarrollo: desarrollo@ecologia.misiones.gob.ar');
   });
 
   it('clave incorrecta y límite de intentos', async () => {
     render(<App api={crearApi().api} />);
     await completarIngreso('ana@ecologia.test', 'mala');
-    expect(await screen.findByRole('alert')).toHaveTextContent('incorrectos');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('incorrectos');
   });
 
   it('ingreso correcto lleva a la botonera', async () => {
@@ -110,7 +111,7 @@ describe('Ingreso (contra el server real)', () => {
     render(<App api={api} volver="wiki" />);
     const antes = document.querySelector('altcha-widget');
     await completarIngreso('ana@ecologia.test', 'mala');
-    await screen.findByRole('alert');
+    await screen.findByRole('dialog');
     expect(api.ingreso).toHaveBeenCalledWith('ana@ecologia.test', 'mala', 'tok', 'wiki');
     expect(document.querySelector('altcha-widget')).not.toBe(antes);
   });
@@ -118,7 +119,7 @@ describe('Ingreso (contra el server real)', () => {
   it('429 informa la espera (Retry-After)', async () => {
     render(<App api={crearApi().api} />);
     await completarIngreso('bloqueado@ecologia.test');
-    expect(await screen.findByRole('alert')).toHaveTextContent('10 min');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('10 min');
   });
 
   it('el widget apunta a /api/altcha', async () => {
@@ -217,7 +218,7 @@ describe('Botonera', () => {
     api.entrar.mockRejectedValue(new Error('x'));
     render(<App api={api} enviar={enviar} />);
     await userEvent.setup().click(await screen.findByText('Wiki · administrador'));
-    await screen.findByText(/No pudimos abrir el sistema/);
+    await screen.findByRole('dialog', { name: /No pudimos abrir el sistema/ });
     expect(ventana.close).toHaveBeenCalled();
     expect(enviar).not.toHaveBeenCalled();
   });

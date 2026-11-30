@@ -1,4 +1,5 @@
-// npm run dev: levanta TODO el entorno local de PRUEBA (nada real, nada de producción):
+// npm run dev: portal local con las tarjetas de ECOwiki, ECOsoporte y ECOclaves (los que corren en esta computadora).
+// npm run dev:falsos: entorno aislado con sistemas falsos:
 //  - Postgres propio en .dev/pg (puerto 54329, solo localhost), con migración y datos de prueba
 //  - portal (server) :3000  ·  web (Vite) :5173
 //  - tres sistemas falsos: personal :4101, wiki :4102, pesca :4103
@@ -13,10 +14,14 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dev = join(raiz, '.dev');
 const pgDir = join(dev, 'pg');
 // Puertos configurables para convivir con otros proyectos (la Wiki real usa 3000/5173/54329). Ver `npm run dev:wiki`.
-const PG_PUERTO = Number(process.env.PG_PUERTO || 54329);
-const API_PUERTO = process.env.PORTAL_PUERTO_API || '3000';
-const WEB_PUERTO = process.env.PORTAL_PUERTO_WEB || '5173';
-const WIKI_REAL = (process.env.WIKI_REAL_URL || '').replace(/\/$/, '');   // ej. http://localhost:5173 (Wiki real en dev)
+const FALSOS = process.argv.includes('--falsos');
+const PG_PUERTO = Number(process.env.PG_PUERTO || (FALSOS ? 54329 : 54339));
+const API_PUERTO = process.env.PORTAL_PUERTO_API || (FALSOS ? '3000' : '3200');
+const WEB_PUERTO = process.env.PORTAL_PUERTO_WEB || (FALSOS ? '5173' : '5273');
+const url = (k, d) => (process.env[k] || d).replace(/\/$/, '');
+const WIKI = url('WIKI_REAL_URL', 'http://localhost:5173');
+const SOPORTE = url('SOPORTE_REAL_URL', 'http://localhost:5175');
+const CLAVES = url('CLAVES_REAL_URL', 'https://localhost:5180');
 const DB = `postgres://dev@127.0.0.1:${PG_PUERTO}/portal`;
 mkdirSync(dev, { recursive: true });
 
@@ -63,6 +68,7 @@ const envPortal = {
 };
 
 // 3) Migración + datos de prueba
+if (!FALSOS) envPortal.SEMBRAR_SISTEMAS = 'no';
 const seed = spawnSync(process.execPath, ['src/seed.js'], { cwd: join(raiz, 'server'), env: envPortal, encoding: 'utf8' });
 if (seed.status !== 0) { console.error(seed.stderr || seed.stdout); process.exit(1); }
 
@@ -74,12 +80,22 @@ let extras = [];
 try { extras = JSON.parse(readFileSync(join(dev, 'usuarios-extra.json'), 'utf8')); } catch { /* sin extras */ }
 const sumar = (id, rol) => extras.filter((u) => (u.sistemas || []).includes(id)).map((u) => `,${u.email.toLowerCase()}:${rol}`).join('');
 
-// Wiki REAL: apunta la fila 'wiki' del portal a la Wiki local (la semilla no pisa filas existentes).
-if (WIKI_REAL) {
+// Sistemas de esta computadora: deja exactamente las tres tarjetas.
+if (!FALSOS) {
+  const sso = (id, nombre, descripcion, icono, base, entrada, rol_base) =>
+    ({ id, nombre, descripcion, icono, url_login: base + entrada, url_acceso: base + '/sso/acceso', siempre_visible: true, rol_base });
+  const sistemas = [
+    sso('wiki', 'ECOwiki', 'Documentación y conocimiento del Ministerio', 'book', WIKI, '/sso/login', 'lector'),
+    sso('ecosoporte', 'ECOsoporte', 'Pedidos de soporte informático', 'soporte', SOPORTE, '/auth/portal', 'solicitante'),
+    { id: 'ecoclaves', nombre: 'ECOclaves', descripcion: 'Gestor de contraseñas del Ministerio', icono: 'llave', url_login: CLAVES + '/#/login?email={correo}', solo_enlace: true, siempre_visible: true },
+  ];
+  const archivoSistemas = join(dev, 'sistemas.json');
+  writeFileSync(archivoSistemas, JSON.stringify(sistemas, null, 2));
+  const carga = spawnSync(process.execPath, ['src/cli/sistemas-cargar.js', archivoSistemas], { cwd: join(raiz, 'server'), env: envPortal, encoding: 'utf8' });
+  if (carga.status !== 0) { console.error(carga.stderr || carga.stdout); process.exit(1); }
   const r = pg('psql', ['-h', '127.0.0.1', '-p', String(PG_PUERTO), '-U', 'dev', '-d', 'portal', '-v', 'ON_ERROR_STOP=1', '-c',
-    `UPDATE sso_sistemas SET url_login='${WIKI_REAL}/sso/login', url_acceso='${WIKI_REAL}/sso/acceso' WHERE id='wiki'`]);
+    `DELETE FROM sso_sistemas WHERE id NOT IN (${sistemas.map((s) => `'${s.id}'`).join(',')})`]);
   if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
-  console.log(`[dev] sistema "wiki" del portal -> Wiki real en ${WIKI_REAL}`);
 }
 
 // 4) Procesos
@@ -97,20 +113,22 @@ const falso = (id, puerto, usuarios) => lanzar(`sf-${id}`, process.execPath, ['s
   PORTAL_URL: PORTAL_WEB, COOKIE_SECURE: 'false', SF_CONTROL: '1', SF_USUARIOS: usuarios,
 });
 lanzar('portal', process.execPath, ['src/index.js'], join(raiz, 'server'), envPortal);
-falso('personal', 4101, 'ana.perez@ecologia.test:admin,luis.gomez@ecologia.test:usuario,repetido@ecologia.test:usuario' + sumar('personal', 'admin'));
-if (!WIKI_REAL) falso('wiki', 4102, 'ana.perez@ecologia.test:admin,luis.gomez@ecologia.test:lector' + sumar('wiki', 'admin'));
-falso('pesca', 4103, 'ana.perez@ecologia.test:inspector' + sumar('pesca', 'inspector'));   // luis NO está: su tarjeta de Pesca no aparece
+if (FALSOS) {
+  falso('personal', 4101, 'ana.perez@ecologia.test:admin,luis.gomez@ecologia.test:usuario,repetido@ecologia.test:usuario' + sumar('personal', 'admin'));
+  falso('wiki', 4102, 'ana.perez@ecologia.test:admin,luis.gomez@ecologia.test:lector' + sumar('wiki', 'admin'));
+  falso('pesca', 4103, 'ana.perez@ecologia.test:inspector' + sumar('pesca', 'inspector'));   // luis NO está: su tarjeta de Pesca no aparece
+}
 lanzar('web', process.execPath, [join(raiz, 'node_modules/vite/bin/vite.js'), '--port', WEB_PUERTO, '--strictPort', '--host', 'localhost'], join(raiz, 'web'), { ...process.env, API_URL: PORTAL });
 
-console.log(`
-  Portal:   ${PORTAL_WEB}
-  Usuarios de prueba (clave: clave-de-prueba):
+console.log(`\n  Portal: ${PORTAL_WEB}`);
+if (FALSOS) console.log(`  Usuarios de prueba (clave: clave-de-prueba):
     ana.perez@ecologia.test   -> Personal, Wiki (admin) y Pesca
     luis.gomez@ecologia.test  -> Personal y Wiki (lector); SIN tarjeta de Pesca
     repetido@ecologia.test    -> muestra el aviso de correo duplicado
     nadie@ecologia.test       -> "No encontramos tu correo"
   Apagar un sistema para ver la tarjeta gris:  curl -X POST 'localhost:4103/_control?modo=caido'   (normal para volver)
 `);
+else console.log('  Tarjetas: ECOwiki, ECOsoporte (levantarlo con "npm run dev:portal") y ECOclaves.\n');
 
 let saliendo = false;
 function salir() {

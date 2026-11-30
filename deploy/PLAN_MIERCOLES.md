@@ -11,7 +11,7 @@ tablas**; solo se agrega una tabla de roles, dos vistas y un usuario de solo lec
 | EcoWiki: `/sso/login`, `/sso/acceso`, claim `rol`, `LOGIN_LOCAL=false` | Hecho y probado en local; falta subirlo |
 | EcoPortal: adaptador `postgres` y claim `rol` | Hecho contra las vistas de la sección 2; **sin probar con la base real** |
 | EcoPortal: compose para esta VM | Hecho; Docker sin probar |
-| EcoClaves | Sin ingreso único; queda con su ingreso propio |
+| EcoClaves | Sin ingreso único (clave maestra propia). El portal muestra una tarjeta que abre su ingreso con el correo cargado (`solo_enlace`, migración `003`, se aplica al arrancar) |
 
 ## 1. Datos a relevar (sin enviar claves reales)
 
@@ -24,7 +24,7 @@ escribir otro adaptador: confirmarlo primero.
 - [ ] ¿Hay correos vacíos o repetidos? El portal no deja ingresar en esos casos.
 - [ ] ¿El sistema de Personal usa migraciones que puedan borrar objetos que no conoce?
 - [ ] VM: IP interna, Docker disponible, qué ocupa los puertos 80/443 y qué puerto puede usar el portal.
-- [ ] URLs de registro y de recupero de clave.
+- [ ] URLs de registro y de recupero de clave. El portal no cambia claves: solo enlaza a la página de Personal. Confirmar que exista.
 
 ## 2. Base de datos (propuesta para PostgreSQL; adaptar nombres y tipos)
 
@@ -75,6 +75,7 @@ Cargar al menos un `admin` en `ecosoporte` y otro en `wiki` antes de probar.
 
 - [ ] `.env`: `SSO_ISSUER` y `PORTAL_URL` = `https://ecoportal.ecologia.misiones.gob.ar`, `PORTAL_BASE_PATH=/`,
       `VITE_BASE=/`, `FORM_ACTION_ORIGINS="https://ecosoporte.ecologia.misiones.gob.ar https://ecowiki.ecologia.misiones.gob.ar"`.
+      ECOclaves no se agrega ahí: su tarjeta es un enlace.
 - [ ] Clave de firma **nueva** (`deploy/generar-clave.sh`); no reutilizar la de la prueba.
 - [ ] `PERSONAL_ADAPTER=postgres` y `PERSONAL_DATABASE_URL` con el usuario `ecoportal`; `PORTAL_PERMITIR_ADAPTADOR_PRUEBA` vacío.
 - [ ] `PORTAL_BIND` = dirección y puerto que usará HAProxy; limitar ese puerto en el firewall a su IP.

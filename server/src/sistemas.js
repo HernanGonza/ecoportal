@@ -26,7 +26,7 @@ export function validarSistemas(lista, { produccion }) {
     for (const k of ['descripcion', 'icono']) {
       if (s[k] !== undefined && typeof s[k] !== 'string') throw new ErrorUso(`sistema "${id}": ${k} debe ser texto`);
     }
-    for (const k of ['siempre_visible', 'activo']) {
+    for (const k of ['siempre_visible', 'activo', 'solo_enlace']) {
       if (s[k] !== undefined && typeof s[k] !== 'boolean') throw new ErrorUso(`sistema "${id}": ${k} debe ser booleano`);
     }
     if (s.rol_base !== undefined && (typeof s.rol_base !== 'string' || !RE_ID.test(s.rol_base))) {
@@ -39,7 +39,9 @@ export function validarSistemas(lista, { produccion }) {
       descripcion: (s.descripcion ?? '').slice(0, 500),
       icono: (s.icono ?? '').slice(0, 40),
       url_login: validarUrl(s.url_login, 'url_login', id, produccion),
-      url_acceso: validarUrl(s.url_acceso, 'url_acceso', id, produccion),
+      // Un enlace directo no tiene consulta de acceso: se guarda la misma dirección.
+      url_acceso: validarUrl(s.solo_enlace ? s.url_login : s.url_acceso, 'url_acceso', id, produccion),
+      solo_enlace: s.solo_enlace ?? false,
       siempre_visible: s.siempre_visible ?? false,
       activo: s.activo ?? true,
     };
@@ -53,12 +55,13 @@ export async function cargarSistemas(pool, lista, { produccion }) {
     await cli.query('BEGIN');
     for (const f of filas) {
       await cli.query(
-        `INSERT INTO sso_sistemas (id,nombre,descripcion,icono,url_login,url_acceso,siempre_visible,activo,rol_base)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+        `INSERT INTO sso_sistemas (id,nombre,descripcion,icono,url_login,url_acceso,siempre_visible,activo,rol_base,solo_enlace)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
          ON CONFLICT (id) DO UPDATE SET nombre=EXCLUDED.nombre, descripcion=EXCLUDED.descripcion, icono=EXCLUDED.icono,
            url_login=EXCLUDED.url_login, url_acceso=EXCLUDED.url_acceso,
-           siempre_visible=EXCLUDED.siempre_visible, activo=EXCLUDED.activo, rol_base=EXCLUDED.rol_base`,
-        [f.id, f.nombre, f.descripcion, f.icono, f.url_login, f.url_acceso, f.siempre_visible, f.activo, f.rol_base]);
+           siempre_visible=EXCLUDED.siempre_visible, activo=EXCLUDED.activo, rol_base=EXCLUDED.rol_base,
+           solo_enlace=EXCLUDED.solo_enlace`,
+        [f.id, f.nombre, f.descripcion, f.icono, f.url_login, f.url_acceso, f.siempre_visible, f.activo, f.rol_base, f.solo_enlace]);
     }
     await cli.query('COMMIT');
   } catch (e) {

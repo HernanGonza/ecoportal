@@ -1,89 +1,130 @@
 /* Marca: Brandbook 2024 del Ministerio de Ecología y RNR de Misiones (docs/sso/CONTRATO.md §6). Sin fuentes ni recursos de terceros. */
-@font-face { font-family: 'Oak Sans'; src: url('/fonts/OakSans.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Oak Sans'; src: url('/fonts/OakSans-Italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Oak Sans'; src: url('/fonts/OakSans-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Oak Sans'; src: url('/fonts/OakSans-Italic-Variable.ttf') format('truetype'); font-weight: 100 900; font-style: italic; font-display: swap; }
 
 :root {
-  --verde: #3E6C51;          /* institucional */
-  --verde-oscuro: #213428;
-  --oliva: #6F7F2A;          /* solo decorativo (no usar como texto sobre beige: contraste < 4.5) */
-  --verde-claro: #CBD6A4;
-  --amarillo: #EFE36B;       /* solo acentos, nunca texto */
-  --beige: #F5F3EF;
-  --blanco: #fff;
-  --texto: #1C2A21;          /* 13:1 sobre beige */
-  --texto-suave: #4B5A50;    /* 6.5:1 sobre beige, 7:1 sobre blanco */
-  --borde: #B9C2B8;
-  --gris-tarjeta: #E3E4E1;
-  --gris-texto: #565C57;     /* 5.6:1 sobre --gris-tarjeta */
-  --error: #8E2323;
-  --error-fondo: #FBE9E7;
-  --foco: #213428;
-  --radio: 10px;
+  /* Mismos colores que la Wiki (brandbook 2024), base de todos los sistemas Eco. */
+  color-scheme: light;
+  --panel: #3e6c51;          /* franja institucional: igual en ambos temas */
+  --verde: #3e6c51;
+  --verde-oscuro: #1f3329;   /* títulos */
+  --sobre-verde: #ffffff;
+  --suave-verde: #e6ebe0;
+  --amarillo: #f0e868;       /* solo acentos, nunca texto */
+  --beige: #f5f3ef;          /* fondo de página */
+  --superficie: #ffffff;
+  --texto: #1c2a22;
+  --texto-suave: #5d6a62;
+  --borde: #cfd3c8;
+  --gris-tarjeta: #ece9e2;
+  --gris-texto: #565c57;
+  --error: #8e2323;
+  --error-fondo: #fbe9e7;
+  --foco: #3e6c51;
+  --radio: 1.25rem;          /* campos */
+  --radio-tarjeta: 1.6rem;
+}
+:root.dark {
+  color-scheme: dark;
+  --verde: #86b99a;
+  --verde-oscuro: #e9efe9;
+  --sobre-verde: #0d1611;
+  --suave-verde: #1b2a21;
+  --beige: #0d1611;
+  --superficie: #141f18;
+  --texto: #e9efe9;
+  --texto-suave: #96a79b;
+  --borde: #2e4035;
+  --gris-tarjeta: #18251d;
+  --gris-texto: #96a79b;
+  --error: #ef7a6d;
+  --error-fondo: #2f1a17;
+  --foco: #86b99a;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: 'Oak Sans', system-ui, sans-serif; font-size: 1rem; line-height: 1.5; background: var(--beige); color: var(--texto); }
+body { margin: 0; -webkit-font-smoothing: antialiased; font-family: 'Oak Sans', system-ui, sans-serif; font-size: 1rem; line-height: 1.5; background: var(--beige); color: var(--texto); }
 h1, h2 { line-height: 1.15; margin: 0; font-weight: 700; }
 a { color: var(--verde); text-underline-offset: .18em; }
-a:hover { color: var(--verde-oscuro); }
+a:hover { color: var(--texto); }
 .sub { color: var(--texto-suave); margin: .25rem 0 0; }
+
+/* La "manito" en todo lo que se puede accionar (igual en todos los sistemas Eco). */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([data-disabled]),
+[role="option"]:not([aria-disabled="true"]),
+[role="tab"],
+[role="switch"]:not(:disabled),
+select:not(:disabled),
+summary,
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled),
+input[type="submit"]:not(:disabled) { cursor: pointer; }
 
 /* Foco visible en todo lo interactivo */
 :focus-visible, altcha-widget:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 6px; }
 .panel-verde :focus-visible { outline-color: #fff; }
 
-.error { color: var(--error); background: var(--error-fondo); border-left: 4px solid var(--error); padding: .65rem .85rem; border-radius: 6px; margin: 0; font-size: .95rem; }
-.error a { color: var(--error); font-weight: 700; }
 
-/* Logo: flor del Lapacho a color + ECOLOGÍA / MISIONES. --logo = alto de la flor. Nunca se deforma ni se recolorea. */
-.logo { --logo: 3.25rem; display: inline-flex; align-items: center; gap: calc(var(--logo) * .22); padding: calc(var(--logo) * .3); color: var(--verde); line-height: 1; user-select: none; }
-.logo-flor { height: var(--logo); width: auto; aspect-ratio: 83.5 / 82; flex: none; display: block; }
-.logo-texto { display: flex; flex-direction: column; gap: calc(var(--logo) * .09); }
-.logo-1 { font-size: calc(var(--logo) * .44); font-weight: 400; letter-spacing: .01em; }
-.logo-2 { font-size: calc(var(--logo) * .36); font-weight: 400; letter-spacing: .28em; margin-right: -.28em; }
+/* Logo: flor del Lapacho a color + nombre del sistema. --logo = alto de la flor. Nunca se deforma ni se recolorea. */
+.logo { --logo: 3.25rem; display: inline-flex; align-items: center; gap: calc(var(--logo) * .22); padding: calc(var(--logo) * .3); line-height: 1; user-select: none; }
+.logo-flor { height: var(--logo); width: var(--logo); flex: none; display: block; }
+.logo-nombre { font-size: calc(var(--logo) * .66); font-weight: 700; letter-spacing: -.02em; }
+.logo-eco { color: var(--verde); }
+.logo-sufijo { color: var(--texto); }
 
 /* ---------- Ingreso ---------- */
-.ingreso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
-.panel-verde { position: relative; overflow: hidden; background: var(--verde); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; gap: .75rem; padding: clamp(2rem, 5vw, 4.5rem); isolation: isolate; }
-/* Patrón de flores del key visual (p. 17 y portada): flores translúcidas que se desvanecen hacia abajo. */
-.patron { position: absolute; inset: 0; z-index: -1; background: url('./assets/patron-flores.svg') 0 0 / 150px 150px; opacity: .2;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.55) 45%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.55) 45%, transparent 85%); }
-.panel-ministerio { margin: 0; font-weight: 300; font-size: 1.05rem; }
-.panel-verde h1 { font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 300; max-width: 16ch; letter-spacing: -.01em; }
-.panel-form { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 2rem 1.5rem; background: var(--beige); }
-.logo-ingreso { align-self: center; }
-.panel-form form { width: min(100%, 390px); display: flex; flex-direction: column; gap: .55rem; }
-.panel-form h2 { font-size: 2rem; color: var(--verde-oscuro); }
-.panel-form label { font-weight: 700; font-size: .95rem; margin-top: .45rem; }
-.panel-form input { padding: .75rem .85rem; border: 1.5px solid var(--borde); border-radius: var(--radio); font: inherit; background: #fff; color: var(--texto); min-height: 46px; }
+.ingreso { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.panel-verde { position: relative; overflow: hidden; background: var(--panel); color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 3rem; isolation: isolate; }
+/* Patrón de flores del key visual, el mismo de la Wiki. */
+.patron { position: absolute; inset: 0; z-index: -1; background: url('./assets/patron-flores.svg') center / cover no-repeat; }
+.panel-verde::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(31, 51, 41, .85), rgba(31, 51, 41, .2) 50%, rgba(31, 51, 41, 0)); }
+.panel-flor { width: 7rem; height: 7rem; }
+.panel-etiqueta { margin: 0 0 .75rem; line-height: 1.25rem; color: #cad6a6; font-weight: 600; font-size: .875rem; letter-spacing: .28em; text-transform: uppercase; }
+.panel-verde h1 span { color: #f5a5bf; }
+.panel-bajada { margin: 1rem 0 0; max-width: 28rem; color: rgba(255, 255, 255, .75); }
+.panel-verde h1 { margin: 0; font-size: 3rem; line-height: 1.05; font-weight: 700; max-width: 28rem; letter-spacing: -.025em; }
+/* Columna del ingreso: misma posición y medidas en todos los sistemas Eco. */
+.panel-form { position: relative; display: flex; justify-content: center; align-items: flex-start; padding: max(1.5rem, calc(50dvh - 22rem)) 1.25rem .75rem; background: var(--beige); }
+.panel-form form { width: min(100%, 24rem); display: flex; flex-direction: column; }
+.logo-ingreso { --logo: 3rem; align-self: flex-start; height: 3rem; gap: .625rem; padding: 0; margin: 0 0 2rem; }
+.logo-ingreso .logo-nombre { font-size: 1.875rem; }
+.panel-form h2 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -.025em; color: var(--texto); }
+.panel-form .sub { margin: .25rem 0 .75rem; font-size: .875rem; line-height: 1.25rem; }
+.panel-form label { font-weight: 600; font-size: .875rem; line-height: 1.25rem; margin: 1rem 0 .375rem; }
+.panel-form input { height: 2.75rem; padding: 0 1rem; border: 1px solid var(--borde); border-radius: 999px; font: inherit; font-size: .875rem; background: var(--superficie); color: var(--texto); }
 .panel-form input:hover { border-color: var(--verde); }
-.primario { background: var(--verde); color: #fff; border: 2px solid var(--verde); border-radius: var(--radio); padding: .8rem; min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; margin-top: .6rem; transition: background .15s; }
-.primario:hover:not(:disabled) { background: var(--verde-oscuro); border-color: var(--verde-oscuro); }
+.primario { background: var(--verde); color: var(--sobre-verde); border: 2px solid var(--verde); border-radius: 999px; padding: 0 1.75rem; min-height: 3rem; font: inherit; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: filter .15s, transform .15s; }
+.primario:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
 .primario:disabled { opacity: .65; cursor: progress; }
-.enlace { text-align: center; margin: .4rem 0 0; }
+.enlace { text-align: center; margin: 1rem 0 0; font-size: .875rem; }
 
 /* ALTCHA integrado con la marca */
-altcha-widget { display: block; margin-top: .6rem; max-width: 100%;
+altcha-widget { display: block; margin-top: 1rem; max-width: 100%;
   --altcha-font-family: inherit; --altcha-border-radius: var(--radio); --altcha-border-width: 1.5px;
-  --altcha-color-border: var(--borde); --altcha-color-border-focus: var(--verde-oscuro);
-  --altcha-color-base: #fff; --altcha-color-text: var(--texto); --altcha-color-active: var(--verde);
+  --altcha-color-border: var(--borde); --altcha-color-border-focus: var(--verde);
+  --altcha-color-base: var(--superficie); --altcha-color-text: var(--texto); --altcha-color-active: var(--verde);
   --altcha-color-error-text: var(--error); --altcha-max-width: 100%; }
 
 /* ---------- Botonera ---------- */
 .botonera-pagina { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--beige); }
 .botonera { width: 100%; max-width: 1040px; margin: 0 auto; padding: .75rem 1rem 2rem; flex: 1; }
-.cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; border-bottom: 1px solid var(--borde); }
-.logo-cabecera { --logo: 2.75rem; margin-left: -.5rem; }
-.acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
-.secundario { padding: .5rem 1rem; min-height: 44px; border: 1.5px solid var(--verde); background: #fff; color: var(--verde); border-radius: var(--radio); font: inherit; font-weight: 700; cursor: pointer; }
-.secundario:hover:not(:disabled) { background: var(--verde); color: #fff; }
+.cabecera { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; min-height: 4rem; padding: .25rem 1rem; border-bottom: 1px solid var(--borde); background: var(--beige); }
+.logo-cabecera { --logo: 2.25rem; gap: .5rem; padding: 0; }
+.logo-cabecera .logo-nombre { font-size: 1.5rem; }
+.acciones { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.secundario { padding: 0 1.25rem; min-height: 2.5rem; font-size: .875rem; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); border-radius: 999px; font-family: inherit; font-weight: 600; cursor: pointer; }
+.secundario:hover:not(:disabled) { border-color: var(--verde); background: var(--suave-verde); }
 .secundario:disabled { opacity: .6; cursor: progress; }
 .saludo { margin: 2rem 0 1.5rem; }
-.saludo h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 300; color: var(--verde-oscuro); }
-.saludo .sub { font-size: 1.15rem; }
+.saludo h1 { font-size: 1.875rem; font-weight: 700; letter-spacing: -.025em; color: var(--texto); }
+.saludo .sub { margin-top: .25rem; font-size: .875rem; }
 .grilla { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1rem; }
 .grilla li { display: flex; }
-.tarjeta { position: relative; width: 100%; text-align: left; background: #fff; color: var(--texto); border: 1.5px solid var(--borde); border-radius: 14px; padding: 1.25rem 1.25rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; font: inherit; cursor: pointer; overflow: hidden; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tarjeta { text-decoration: none; box-sizing: border-box; position: relative; width: 100%; text-align: left; background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: 1.25rem 1.25rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; font: inherit; cursor: pointer; overflow: hidden; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .tarjeta::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--amarillo); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
 .tarjeta:hover:not(:disabled) { border-color: var(--verde); box-shadow: 0 6px 18px rgba(33, 52, 40, .12); transform: translateY(-2px); }
 .tarjeta:hover:not(:disabled)::after, .tarjeta:focus-visible::after { transform: scaleX(1); }
@@ -96,16 +137,73 @@ altcha-widget { display: block; margin-top: .6rem; max-width: 100%;
 .tarjeta.gris .icono { color: var(--gris-texto); filter: grayscale(1); opacity: .7; }
 .nodisp { margin-top: .3rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .buscando { color: var(--texto-suave); }
-.pie { padding: 1.25rem 1rem 1.75rem; display: flex; justify-content: center; border-top: 1px solid var(--borde); margin: 0 1rem; }
-.pie-misiones { height: 1.4rem; width: auto; display: block; } /* proporción original del SVG, sin deformar */
+/* Pie común de los sistemas Eco. La firma de Misiones no se recolorea: va sobre una placa clara. */
+.pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; background: url('./assets/patron-flores.svg') right center / auto 100% no-repeat, #1f3329; color: #fff; font-size: .875rem; }
+.pie p { margin: 0; max-width: 40rem; }
+.pie-misiones { height: 2.25rem; width: auto; display: block; padding: .45rem .9rem; background: #f5f3ef; border-radius: 999px; }
 
-@media (max-width: 760px) {
+/* En pantallas chicas queda solo el formulario, como en los demás sistemas Eco. */
+@media (max-width: 1023px) {
   .ingreso { grid-template-columns: minmax(0, 1fr); }
-  .panel-verde { min-height: 15rem; padding: 2rem 1.5rem; }
-  .panel-verde h1 { font-size: 1.75rem; }
-  .panel-form { padding: 1.5rem 1.25rem 2.5rem; }
+  .panel-verde { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Franja de entorno de prueba (solo si /api/config devuelve modo_prueba: true). */
-.aviso-prueba { position: sticky; top: 0; z-index: 10; background: var(--amarillo); color: var(--verde-oscuro); text-align: center; font-size: .8125rem; font-weight: 700; padding: .25rem .75rem; border-bottom: 1px solid var(--borde); }
+.aviso-prueba { position: sticky; top: 0; z-index: 10; background: var(--amarillo); color: #1f3329; text-align: center; font-size: .8125rem; font-weight: 700; padding: .25rem .75rem; border-bottom: 1px solid var(--borde); }
+
+/* Botón de claro/oscuro */
+.boton-tema { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--texto); cursor: pointer; }
+.boton-tema:hover { background: var(--suave-verde); }
+.boton-tema svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tema-ingreso { position: absolute; top: .75rem; right: .75rem; width: 2.5rem; height: 2.5rem; }
+
+/* Flor grande del ingreso: misma entrada y flotación que en la Wiki. */
+.panel-flor {
+  filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.15));
+  animation: eco-entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, eco-flotar 7s ease-in-out 0.9s infinite;
+}
+@keyframes eco-entrada {
+  0% { opacity: 0; scale: 0.5; transform: rotate(-40deg); }
+  55% { opacity: 1; scale: 1.08; transform: rotate(6deg); }
+  78% { scale: 0.98; transform: rotate(-2deg); }
+  100% { opacity: 1; scale: 1; transform: rotate(0deg); }
+}
+@keyframes eco-flotar {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -10px; rotate: 4deg; }
+}
+@media (prefers-reduced-motion: reduce) { .panel-flor { animation: none; } }
+
+/* En el celular la cabecera entra en una sola fila. */
+@media (max-width: 480px) {
+  .cabecera { flex-wrap: nowrap; padding-inline: .75rem .5rem; }
+  .logo-cabecera { --logo: 2rem; gap: .375rem; }
+  .logo-cabecera .logo-nombre { display: none; }
+  .acciones { flex-wrap: nowrap; gap: .25rem; }
+  .secundario { padding-inline: .875rem; }
+}
+
+/* SweetAlert2 con la marca: mismo aspecto en todos los sistemas Eco. */
+.swal2-container { z-index: 100 !important; font-family: inherit; }
+.swal2-popup.eco-swal { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); border-radius: 1.75rem; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .35); padding: 1.75rem 1.5rem 1.5rem; }
+.eco-swal .swal2-title { font-weight: 700; font-size: 1.3rem; color: var(--texto); }
+.eco-swal .swal2-html-container { color: var(--texto-suave); font-size: .95rem; }
+.eco-swal .swal2-html-container p { margin: 0; }
+.eco-swal .swal2-html-container a { color: var(--verde); font-weight: 600; overflow-wrap: anywhere; }
+.swal2-popup .swal2-actions { gap: .6rem; }
+.swal2-popup .swal2-actions button { border: 0; cursor: pointer; font: inherit; font-weight: 600; border-radius: 999px; padding: .6rem 1.3rem; }
+.swal2-popup .swal2-actions button:hover { filter: brightness(1.08); }
+.swal2-popup .swal2-confirm { background: var(--verde); color: var(--sobre-verde); }
+.swal2-popup .swal2-cancel { background: var(--suave-verde); color: var(--texto); }
+
+/* Ingreso en escritorio: se desplaza solo la columna del formulario y sin barra visible; el ancho no cambia. */
+@media (min-width: 1024px) {
+  .ingreso { height: 100vh; height: 100dvh; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+  .panel-form { min-height: 0; overflow-y: auto; scrollbar-width: none; }
+}
+
+/* Ingreso sin desplazamiento: en pantallas bajas el formulario se achica (igual en los sistemas Eco). */
+@media (max-height: 627px) { .panel-form form { zoom: 0.9; } }
+@media (max-height: 567px) { .panel-form form { zoom: 0.8; } }
+@media (max-height: 507px) { .panel-form form { zoom: 0.7; } }

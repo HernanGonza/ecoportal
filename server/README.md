@@ -84,7 +84,7 @@ devuelve `modo_prueba: true` (la UI muestra un aviso). Sin el permiso, el arranq
 Usan el mismo `DATABASE_URL`/config del servidor (por ejemplo `docker compose exec portal npm run ...`). Ninguno imprime secretos.
 - `npm run usuarios:crear -- --email X --nombre N --apellido A [--generar | --clave-stdin]`: argon2id, correo en minúsculas, rechaza duplicados. `--generar` imprime la clave una sola vez; por defecto la pide sin eco; mínimo 10 caracteres.
 - `npm run usuarios:listar` (sin hashes), `npm run usuarios:desactivar -- --email X`.
-- `npm run sistemas:cargar -- ruta.json`: upsert de `[{id,nombre,descripcion,icono,url_login,url_acceso,siempre_visible,activo}]`, http(s) (solo https en producción), todo o nada.
+- `npm run sistemas:cargar -- ruta.json`: upsert de `[{id,nombre,descripcion,icono,url_login,url_acceso,siempre_visible,activo,solo_enlace}]` (`solo_enlace`: sistema sin ingreso único; la tarjeta es un enlace a `url_login`; `{correo}` se reemplaza por el correo de quien ingresó), http(s) (solo https en producción), todo o nada.
 - `npm run sistemas:listar`.
 
 ## TRUST_PROXY: producción con dos saltos

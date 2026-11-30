@@ -1,5 +1,6 @@
 // Carga empleados EXTRA de prueba desde .dev/usuarios-extra.json (ignorado por git) en la base de Personal de PRUEBA.
-// Clave: SEED_CLAVE_PRUEBA o 'clave-de-prueba'. Nunca se usa contra una base real.
+// Clave: la del campo `clave` de cada uno o, si no tiene, SEED_CLAVE_PRUEBA o 'clave-de-prueba'. Nunca se usa contra
+// una base real.
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
@@ -18,7 +19,7 @@ for (const u of extra) {
   await pool.query(
     `INSERT INTO empleados (id,email,nombre,apellido,activo,clave_hash)
      VALUES ($1,lower($2),$3,$4,true,$5) ON CONFLICT (id) DO NOTHING`,
-    [u.id, u.email, u.nombre, u.apellido, hash]);
+    [u.id, u.email, u.nombre, u.apellido, u.clave ? await argon2.hash(u.clave, { type: argon2.argon2id }) : hash]);
 }
 await pool.end();
 console.log(`[dev] ${extra.length} empleado(s) extra de prueba cargados`);

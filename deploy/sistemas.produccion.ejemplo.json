@@ -1,7 +1,7 @@
 [
   {
     "id": "wiki",
-    "nombre": "EcoWiki",
+    "nombre": "ECOwiki",
     "descripcion": "Documentación y conocimiento del Ministerio",
     "icono": "book",
     "url_login": "https://ecowiki.ecologia.misiones.gob.ar/sso/login",
@@ -11,12 +11,21 @@
   },
   {
     "id": "ecosoporte",
-    "nombre": "EcoSoporte",
+    "nombre": "ECOsoporte",
     "descripcion": "Pedidos de soporte informático",
     "icono": "soporte",
     "url_login": "https://ecosoporte.ecologia.misiones.gob.ar/auth/portal",
     "url_acceso": "https://ecosoporte.ecologia.misiones.gob.ar/sso/acceso",
     "siempre_visible": true,
     "rol_base": "solicitante"
+  },
+  {
+    "id": "ecoclaves",
+    "nombre": "ECOclaves",
+    "descripcion": "Gestor de contraseñas del Ministerio",
+    "icono": "llave",
+    "url_login": "https://ecoclaves.ecologia.misiones.gob.ar/#/login?email={correo}",
+    "solo_enlace": true,
+    "siempre_visible": true
   }
 ]
