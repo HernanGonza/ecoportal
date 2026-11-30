@@ -1,0 +1,13 @@
+# Solo para la instalación de prueba bajo ecodatos (/portal/):
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.ecodatos.yml  y las variables SSO_ISSUER, PORTAL_URL,
+#   PORTAL_BASE_PATH=/portal, VITE_BASE=/portal/, TRUST_PROXY=3, FORM_ACTION_ORIGINS y PERSONAL_ADAPTER en .env
+services:
+  portal-web:
+    networks:
+      - portal_net
+      - supabase
+
+networks:
+  supabase:
+    name: supabase
+    external: true

@@ -7,6 +7,7 @@ import { crearAltcha } from './altcha.js';
 import { crearSesiones } from './sesiones.js';
 import { claveIp } from './ip.js';
 import { crearLimitadorPedidos } from './pedidos.js';
+import { rolPara } from './roles.js';
 import { crearTarjetas, sistemaActivo, sistemasActivos, validarVolver } from './tarjetas.js';
 
 /**
@@ -19,7 +20,7 @@ export function crearApp(deps) {
   const limites = crearLimites({ pool, config });
   const altcha = crearAltcha({ pool, hmacKey: config.altchaHmacKey, maxnumber: config.altcha.maxnumber });
   const tarjetas = crearTarjetas({
-    pool, sesiones, emisor, config, log, fetchImpl: deps.fetchImpl, ahora: deps.ahoraMs,
+    pool, sesiones, emisor, personal, config, log, fetchImpl: deps.fetchImpl, ahora: deps.ahoraMs,
   });
   const limAltcha = crearLimitadorPedidos({ max: config.altcha.porIpMin, ahora: deps.ahoraMs });
   const limEntrar = crearLimitadorPedidos({ max: config.pedidos.entrarMin, ahora: deps.ahoraMs });
@@ -194,7 +195,8 @@ export function crearApp(deps) {
       log('entrar_rechazado', { motivo: r.estado, sistema: s.id });
       return res.status(403).json({ error: 'sin_acceso' });
     }
-    const token = await emisor.emitir({ empleado: r.empleado, aud: s.id, use: 'login' });
+    const rol = await rolPara(personal, r.empleado, s);
+    const token = await emisor.emitir({ empleado: r.empleado, aud: s.id, use: 'login', rol });
     log('entrar_ok', { empleado: r.empleado.id, sistema: s.id });
     res.json({ url_login: s.url_login, token });
   });

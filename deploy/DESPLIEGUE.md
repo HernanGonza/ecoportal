@@ -1,5 +1,8 @@
 # Despliegue del portal (login-central) en la VM de ecodatos
 
+> **Producción:** EcoPortal va en la VM de Personal; seguir `deploy/PLAN_MIERCOLES.md`. Esta guía describe la
+> instalación de prueba bajo ecodatos, que ahora requiere `docker-compose.ecodatos.yml` (ver ese archivo).
+
 Despliegue actual: **https://ecodatos.ecologia.misiones.gob.ar/portal/** (mismo modelo que la Wiki en `/wiki/`).
 El prefijo es parametrizable (`PORTAL_BASE_PATH` y `VITE_BASE`) para migrar luego a un subdominio propio (ver el final).
 Adaptador de Personal: **de prueba** (la UI muestra la franja "Entorno de prueba").

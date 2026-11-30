@@ -1,3 +1,5 @@
+import { rolPara } from './roles.js';
+
 // Botonera: lista inmediata + consulta de acceso por sistema (GET url_acceso con Bearer use=acceso).
 // Estados de tarjeta: disponible | consultando | sin_acceso | no_disponible
 /** https siempre; http solo en desarrollo o hacia localhost. Descarta javascript:, data:, etc. */
@@ -36,7 +38,7 @@ export async function validarVolver(pool, volver, opts) {
   return s ? s.id : null;
 }
 
-export function crearTarjetas({ pool, sesiones, emisor, config, log, fetchImpl = fetch, ahora = () => Date.now() }) {
+export function crearTarjetas({ pool, sesiones, emisor, personal, config, log, fetchImpl = fetch, ahora = () => Date.now() }) {
   const opts = { desarrollo: config.desarrollo, log };
   const frescura = config.tarjetas.cacheSeg * 1000;
   const fresca = (e) => e && typeof e.ts === 'number' && ahora() - e.ts < frescura;
@@ -61,10 +63,9 @@ export function crearTarjetas({ pool, sesiones, emisor, config, log, fetchImpl =
   async function consultarRemoto(s, sesion) {
     const entrada = { ts: ahora() };
     try {
-      const pase = await emisor.emitir({
-        empleado: { id: sesion.empleado_id, email: sesion.email, nombre: sesion.nombre, apellido: '' },
-        aud: s.id, use: 'acceso',
-      });
+      const empleado = { id: sesion.empleado_id, email: sesion.email, nombre: sesion.nombre, apellido: '' };
+      const rol = await rolPara(personal, empleado, s);
+      const pase = await emisor.emitir({ empleado, aud: s.id, use: 'acceso', rol });
       const r = await fetchImpl(s.url_acceso, {
         headers: { Authorization: `Bearer ${pase}`, Accept: 'application/json' },
         redirect: 'manual',

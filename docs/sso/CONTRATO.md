@@ -23,7 +23,7 @@ docs/sso/        este contrato y vectores/
 - Firma **RS256** únicamente, header con `kid`. Clave privada fuera del repo (variable `SSO_PRIVATE_KEY_PATH` o `SSO_PRIVATE_KEY`).
 - JWKS público: `GET /.well-known/jwks.json`.
 - Claims: `iss`, `aud` (id del sistema), `sub` (id del empleado), `email` (minúsculas), `name`, `use` (`acceso`|`login`), `iat`, `exp` (= iat + 60 s), `jti` (único).
-- Sin roles en el pase.
+- `rol` (opcional, decidido 2026-11-30): rol cargado en Personal para ese `aud`. El portal lo envía solo a los sistemas con `rol_base` (el valor por defecto si no hay fila); sin el claim, el sistema conserva su rol local. Se aplica únicamente con `use=login`.
 
 ## 2. Verificación (orden fijo; el primer fallo corta)
 1. Formato y `alg`: solo RS256 (rechaza `none`, HS256, etc.) → motivo `alg` / `formato`
@@ -75,7 +75,7 @@ interface PersonalAdapter {
 }
 type Empleado = { id: string; email: string; nombre: string; apellido: string; activo: boolean };
 ```
-Solo lectura. Implementación PRUEBA: Postgres local con tabla `empleados` (hash argon2id). Pendiente: algoritmo de hash real y columnas reales.
+Solo lectura. Implementación PRUEBA: Postgres local con tabla `empleados` (hash argon2id). Implementación `postgres`: vistas `portal.empleados` y `portal.sistema_roles` (solo lectura, argon2 o bcrypt) y `rol(empleado, sistema)`.
 
 ## 6. Estilo visual (actualizado 2026-11-20 con el BRANDBOOK 2024 del Ministerio, que reemplaza a Figtree y #2f6b4a)
 Fuente de verdad: `BRANDBOOK 2024 - Ministerio de Ecología y RNR de Misiones.pdf` (raíz del repo).

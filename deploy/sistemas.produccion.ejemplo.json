@@ -1,11 +1,22 @@
 [
   {
     "id": "wiki",
-    "nombre": "Wiki",
+    "nombre": "EcoWiki",
     "descripcion": "Documentación y conocimiento del Ministerio",
     "icono": "book",
-    "url_login": "https://ecodatos.ecologia.misiones.gob.ar/wiki/sso/login",
-    "url_acceso": "https://ecodatos.ecologia.misiones.gob.ar/wiki/sso/acceso",
-    "siempre_visible": true
+    "url_login": "https://ecowiki.ecologia.misiones.gob.ar/sso/login",
+    "url_acceso": "https://ecowiki.ecologia.misiones.gob.ar/sso/acceso",
+    "siempre_visible": true,
+    "rol_base": "lector"
+  },
+  {
+    "id": "ecosoporte",
+    "nombre": "EcoSoporte",
+    "descripcion": "Pedidos de soporte informático",
+    "icono": "soporte",
+    "url_login": "https://ecosoporte.ecologia.misiones.gob.ar/auth/portal",
+    "url_acceso": "https://ecosoporte.ecologia.misiones.gob.ar/sso/acceso",
+    "siempre_visible": true,
+    "rol_base": "solicitante"
   }
 ]
