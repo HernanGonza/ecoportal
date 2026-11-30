@@ -17,3 +17,13 @@ export default function Logo({ className = '' }) {
     </span>
   );
 }
+
+// Carga: la flor que respira, igual en todos los sistemas Eco.
+export function Cargando({ texto = 'Cargando…' }) {
+  return (
+    <p role="status" className="cargando">
+      <Flor className="cargando-flor" />
+      <span>{texto}</span>
+    </p>
+  );
+}

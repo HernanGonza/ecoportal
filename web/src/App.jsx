@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api as apiReal, enviarPost } from './api.js';
+import { Cargando } from './Logo.jsx';
 import Ingreso from './Ingreso.jsx';
 import Botonera from './Botonera.jsx';
 
@@ -30,7 +31,7 @@ export default function App({ api = apiReal, enviar = enviarPost, volver }) {
     : null;
 
   let contenido;
-  if (sesion === undefined) contenido = <p className="cargando">Cargando…</p>;
+  if (sesion === undefined) contenido = <Cargando />;
   else if (!sesion) contenido = <Ingreso api={api} config={config} volver={volverCrudo} onIngreso={alIngresar} />;
   else contenido = <Botonera api={api} sesion={sesion} enviar={enviar} onSalir={salir} />;
   return <>{aviso}{contenido}</>;

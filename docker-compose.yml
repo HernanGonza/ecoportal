@@ -80,7 +80,7 @@ services:
     environment:
       API_UPSTREAM: http://portal-api:3000
       # Orígenes de los sistemas (form-action del CSP), separados por espacio.
-      FORM_ACTION_ORIGINS: ${FORM_ACTION_ORIGINS:-https://ecosoporte.ecologia.misiones.gob.ar https://ecowiki.ecologia.misiones.gob.ar}
+      FORM_ACTION_ORIGINS: ${FORM_ACTION_ORIGINS:-https://ecosoporte.ecologia.misiones.gob.ar https://ecowiki.ecologia.misiones.gob.ar https://ecotramites.ecologia.misiones.gob.ar https://ecodatos.ecologia.misiones.gob.ar https://tramites.ecologia.misiones.gob.ar}
     # Único puerto publicado: lo alcanza HAProxy (o el proxy que ya tenga la VM). Por defecto solo local.
     ports:
       - "${PORTAL_BIND:-127.0.0.1:8088}:80"

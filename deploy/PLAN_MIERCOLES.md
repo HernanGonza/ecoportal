@@ -74,7 +74,7 @@ Cargar al menos un `admin` en `ecosoporte` y otro en `wiki` antes de probar.
 ## 5. Levantar el portal
 
 - [ ] `.env`: `SSO_ISSUER` y `PORTAL_URL` = `https://ecoportal.ecologia.misiones.gob.ar`, `PORTAL_BASE_PATH=/`,
-      `VITE_BASE=/`, `FORM_ACTION_ORIGINS="https://ecosoporte.ecologia.misiones.gob.ar https://ecowiki.ecologia.misiones.gob.ar"`.
+      `VITE_BASE=/`, `FORM_ACTION_ORIGINS="https://ecosoporte.ecologia.misiones.gob.ar https://ecowiki.ecologia.misiones.gob.ar https://ecotramites.ecologia.misiones.gob.ar https://ecodatos.ecologia.misiones.gob.ar https://tramites.ecologia.misiones.gob.ar"`.
       ECOclaves no se agrega ahí: su tarjeta es un enlace.
 - [ ] Clave de firma **nueva** (`deploy/generar-clave.sh`); no reutilizar la de la prueba.
 - [ ] `PERSONAL_ADAPTER=postgres` y `PERSONAL_DATABASE_URL` con el usuario `ecoportal`; `PORTAL_PERMITIR_ADAPTADOR_PRUEBA` vacío.

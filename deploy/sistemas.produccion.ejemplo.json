@@ -27,5 +27,32 @@
     "url_login": "https://ecoclaves.ecologia.misiones.gob.ar/#/login?email={correo}",
     "solo_enlace": true,
     "siempre_visible": true
+  },
+  {
+    "id": "ecotramites",
+    "nombre": "ECOtrámites",
+    "descripcion": "Trámites, pagos y recaudación",
+    "icono": "doc",
+    "url_login": "https://ecotramites.ecologia.misiones.gob.ar/pagos/api/portal/sso/login",
+    "url_acceso": "https://ecotramites.ecologia.misiones.gob.ar/pagos/api/portal/sso/acceso",
+    "siempre_visible": false
+  },
+  {
+    "id": "ecodatos",
+    "nombre": "ECOdatos",
+    "descripcion": "Formularios y datos ambientales",
+    "icono": "doc",
+    "url_login": "https://ecodatos.ecologia.misiones.gob.ar/functions/v1/sso/login",
+    "url_acceso": "https://ecodatos.ecologia.misiones.gob.ar/functions/v1/sso/acceso",
+    "siempre_visible": false
+  },
+  {
+    "id": "alertatemprana",
+    "nombre": "Alerta Temprana",
+    "descripcion": "Pronósticos, alertas y riesgo de incendios",
+    "icono": "doc",
+    "url_login": "https://tramites.ecologia.misiones.gob.ar/api/sso/login",
+    "url_acceso": "https://tramites.ecologia.misiones.gob.ar/api/sso/acceso",
+    "siempre_visible": false
   }
 ]

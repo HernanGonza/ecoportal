@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Logo from './Logo.jsx';
+import Logo, { Cargando } from './Logo.jsx';
 import BotonTema from './BotonTema.jsx';
 import Icono from './Iconos.jsx';
 import { mensaje } from './mensajes.js';
@@ -111,7 +111,7 @@ export default function Botonera({ api, sesion, enviar, onSalir }) {
         <p className="sub">Estos son tus sistemas</p>
       </div>
 
-      {!tarjetas && !error && <p role="status" className="sub">Cargando…</p>}
+      {!tarjetas && !error && <Cargando />}
 
       <ul className="grilla">
         {visibles.map((t) => {

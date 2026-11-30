@@ -207,3 +207,9 @@ altcha-widget { display: block; margin-top: 1rem; max-width: 100%;
 @media (max-height: 627px) { .panel-form form { zoom: 0.9; } }
 @media (max-height: 567px) { .panel-form form { zoom: 0.8; } }
 @media (max-height: 507px) { .panel-form form { zoom: 0.7; } }
+
+/* Carga: la flor que respira, igual en todos los sistemas Eco. */
+@keyframes eco-respirar { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.05) rotate(3deg); } }
+.cargando { min-height: 15rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; color: var(--texto-suave); font-size: .875rem; }
+.cargando-flor { width: 3.5rem; height: 3.5rem; animation: eco-respirar 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .cargando-flor { animation: none; } }
