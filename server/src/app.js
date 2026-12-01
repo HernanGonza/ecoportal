@@ -111,6 +111,7 @@ export function crearApp(deps) {
     }
 
     let ok = false;
+    let cambiarClave = false;
     let r;
     try {
       r = await resolverCorreo(personal, email);
@@ -120,6 +121,10 @@ export function crearApp(deps) {
         // Se verifica siempre, también para inactivos, para que el tiempo no delate el estado.
         const claveOk = await personal.verificarClave(r.empleado, clave);
         ok = r.empleado.activo && claveOk;
+        if (ok && await personal.exigeCambioDeClave?.(r.empleado, clave)) {
+          cambiarClave = true;
+          ok = false; // cuenta como intento fallido y no abre sesión
+        }
       }
     } finally {
       await limites.resolver(lim.id, correo, ip, ok); // si algo falla queda como fallido
@@ -136,6 +141,10 @@ export function crearApp(deps) {
     if (r.estado === 'duplicado') {
       log('ingreso_rechazado', { motivo: 'duplicado', ip });
       return res.status(409).json({ error: 'correo_duplicado', mensaje: MENSAJES.duplicado });
+    }
+    if (cambiarClave) {
+      log('ingreso_rechazado', { motivo: 'cambiar_clave', ip });
+      return res.status(403).json({ error: 'cambiar_clave', cambioUrl: config.recuperoUrl });
     }
     if (!ok) {
       log('ingreso_rechazado', { motivo: 'credenciales', ip });

@@ -23,6 +23,9 @@ export default function Ingreso({ api, config, volver, onIngreso }) {
       return mensaje('Tu correo figura más de una vez', conEnlace('Contactate con el equipo de desarrollo:', `mailto:${CONTACTO}`, CONTACTO));
     }
     if (motivo === 'credenciales') return mensaje('Revisá los datos', 'Correo o contraseña incorrectos.');
+    if (motivo === 'cambiar_clave') {
+      return mensaje('Cambiá tu contraseña', conEnlace('Todavía es la inicial. Cambiala en el sistema de Personal y volvé a ingresar.', info.cambioUrl || config?.recuperoUrl, 'Ir a Personal'), { icono: 'warning' });
+    }
     if (motivo === 'captcha') return mensaje('Falta un paso', 'Completá la verificación de seguridad.', { icono: 'warning' });
     if (motivo === 'limite') {
       const espera = info.espera ? `${Math.ceil(info.espera / 60)} min` : 'unos minutos';
@@ -46,7 +49,8 @@ export default function Ingreso({ api, config, volver, onIngreso }) {
       else if (r.status === 409) motivo = 'duplicado';
       else if (r.status === 401) motivo = 'credenciales';
       else if (r.status === 429) motivo = 'limite';
-      avisar(motivo, { registroUrl: r.data?.registroUrl, espera: r.retryAfter || r.data?.reintentarSeg });
+      else if (cod === 'cambiar_clave') motivo = 'cambiar_clave';
+      avisar(motivo, { registroUrl: r.data?.registroUrl, cambioUrl: r.data?.cambioUrl, espera: r.retryAfter || r.data?.reintentarSeg });
       setAltcha('');
       setRonda((n) => n + 1);
     } catch {

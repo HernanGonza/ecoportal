@@ -3,6 +3,11 @@
 Para quien administra el sistema de Personal. Personal está en producción: **no se modifica su aplicación ni sus
 tablas**; solo se agrega una tabla de roles, dos vistas y un usuario de solo lectura, con respaldo previo.
 
+> **01/12:** Personal usa **MySQL 8**, no PostgreSQL. Se usa el adaptador `mysql` (`PERSONAL_ADAPTER=mysql`), que lee
+> `employee` y `user` sin crear nada: en la base solo se agrega el usuario de `deploy/personal-mysql.sql`. La sección 2
+> y la vuelta atrás de PostgreSQL **no aplican**. No se envían roles: cada sistema conserva los suyos. Quien tenga el DNI
+> como clave no ingresa hasta cambiarla en Personal.
+
 ## Estado del código (30/11/2026)
 
 | Pieza | Estado |

@@ -68,9 +68,9 @@ El HTML de la SPA lo sirve quien hospede `web/`: debe llevar una CSP equivalente
 | `PURGA_INTERVALO_SEG` / `JTI_RETENCION_DIAS` | 600 / 30 | 10-86400 / 1-3650 |
 | `TRUST_PROXY` | (vacío) | Ver abajo |
 | `COOKIE_SECURE` | activo | `false` solo en desarrollo |
-| `PERSONAL_ADAPTER` | `prueba` | |
+| `PERSONAL_ADAPTER` | `prueba` | `mysql` (Personal real), `postgres` o `prueba` |
 | `PORTAL_PERMITIR_ADAPTADOR_PRUEBA` | (vacío) | `1` permite `PERSONAL_ADAPTER=prueba` en producción (modo prueba) |
-| `PERSONAL_DATABASE_URL` | (la del portal) | Base de Personal de prueba, si es otra |
+| `PERSONAL_DATABASE_URL` | (la del portal) | Base de Personal (obligatoria con `mysql` y `postgres`) |
 | `PERSONAL_REGISTRO_URL` / `PERSONAL_RECUPERO_URL` | vacío | https o mailto |
 
 `server/.env.example` trae un ejemplo de producción con valores ficticios.

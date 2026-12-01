@@ -97,6 +97,18 @@ describe('Ingreso', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent('incorrectos');
   });
 
+  it('clave inicial: manda a cambiarla en Personal', async () => {
+    const { api } = crearApi();
+    api.ingreso = vi.fn(async () => ({
+      ok: false, status: 403, data: { error: 'cambiar_clave', cambioUrl: 'https://personal.invalid/clave' },
+    }));
+    render(<App api={api} />);
+    await completarIngreso('ana@ecologia.test');
+    const a = await screen.findByRole('dialog');
+    expect(a).toHaveTextContent('Cambiá tu contraseña');
+    expect(a.querySelector('a')).toHaveAttribute('href', 'https://personal.invalid/clave');
+  });
+
   it('ingreso correcto lleva a la botonera', async () => {
     render(<App api={crearApi().api} />);
     await completarIngreso('Ana@Ecologia.test');

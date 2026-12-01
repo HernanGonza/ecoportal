@@ -52,8 +52,8 @@ services:
       ALTCHA_MAXNUMBER: ${ALTCHA_MAXNUMBER:-1000000}
       PERSONAL_REGISTRO_URL: ${PERSONAL_REGISTRO_URL:-}
       PERSONAL_RECUPERO_URL: ${PERSONAL_RECUPERO_URL:-}
-      # "postgres" = Personal real. "prueba" solo con PORTAL_PERMITIR_ADAPTADOR_PRUEBA=1.
-      PERSONAL_ADAPTER: ${PERSONAL_ADAPTER:-postgres}
+      # "mysql" = Personal real. "prueba" solo con PORTAL_PERMITIR_ADAPTADOR_PRUEBA=1.
+      PERSONAL_ADAPTER: ${PERSONAL_ADAPTER:-mysql}
       PORTAL_PERMITIR_ADAPTADOR_PRUEBA: ${PORTAL_PERMITIR_ADAPTADOR_PRUEBA:-}
       PERSONAL_DATABASE_URL: ${PERSONAL_DATABASE_URL:-}
       COOKIE_SECURE: "true"
@@ -65,9 +65,9 @@ services:
       - ./deploy:/deploy:ro
     networks:
       - portal_net
-    # Si la base de Personal corre en el mismo servidor, fuera de Docker, descomentar y usar ese nombre en la URL.
-    # extra_hosts:
-    #   - "host.docker.internal:host-gateway"
+    # La base de Personal corre en el mismo servidor, fuera de Docker: se la alcanza con este nombre.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     # Sin "ports": solo portal-web la alcanza.
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/.well-known/jwks.json').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
