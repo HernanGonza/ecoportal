@@ -68,6 +68,11 @@ services:
     # La base de Personal corre en el mismo servidor, fuera de Docker: se la alcanza con este nombre.
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      # Desde la red interna la IP pública no devuelve el tráfico (sin NAT reflection): para consultar el
+      # acceso de cada sistema, sus nombres se resuelven a la IP interna del HAProxy. Sumar uno por sistema.
+      - "ecosoporte.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
+      - "ecowiki.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
+      - "ecodatos.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
     # Sin "ports": solo portal-web la alcanza.
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/.well-known/jwks.json').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
