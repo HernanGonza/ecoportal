@@ -22,8 +22,9 @@ export function crearPersonalMysql(pool) {
       const e = String(email ?? '').trim().toLowerCase();
       if (!e) return [];
       const filas = await consultar(
-        `SELECT e.id AS id, LOWER(TRIM(e.email)) AS email, e.firstName AS nombre, e.lastName AS apellido, e.isActive AS activo
+        `SELECT e.id AS id, LOWER(TRIM(e.email)) AS email, e.firstName AS nombre, e.lastName AS apellido, e.isActive AS activo, fa.name AS area
            FROM employee e JOIN \`user\` u ON u.employeeId = e.id
+           LEFT JOIN function_area fa ON fa.id = e.functionAreaId
           WHERE LOWER(TRIM(e.email)) = ? ORDER BY e.id LIMIT 20`, [e]);
       // La comparación de MySQL ignora acentos: se exige el correo exacto.
       const mismas = filas.filter((f) => f.email === e)

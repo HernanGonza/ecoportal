@@ -24,7 +24,10 @@ before(async () => {
     DROP DATABASE IF EXISTS rrhh_personal; DROP USER IF EXISTS 'ecoportal'@'172.%';
     CREATE DATABASE rrhh_personal;
     CREATE TABLE rrhh_personal.employee (id varchar(36) PRIMARY KEY, dni varchar(255) UNIQUE, firstName varchar(255) NOT NULL,
-      lastName varchar(255) NOT NULL, email varchar(255), phone varchar(255), isActive tinyint NOT NULL DEFAULT 1);
+      lastName varchar(255) NOT NULL, email varchar(255), phone varchar(255), isActive tinyint NOT NULL DEFAULT 1,
+      functionAreaId varchar(36));
+    CREATE TABLE rrhh_personal.function_area (id varchar(36) PRIMARY KEY, name varchar(255) NOT NULL, isActive tinyint NOT NULL DEFAULT 1);
+    INSERT INTO rrhh_personal.function_area (id, name) VALUES ('a-1', 'Dirección de Informática');
     CREATE TABLE rrhh_personal.\`user\` (id varchar(36) PRIMARY KEY, username varchar(255) NOT NULL UNIQUE,
       passwordHash varchar(255) NOT NULL, role varchar(20) NOT NULL DEFAULT 'EMPLOYEE', employeeId varchar(36) UNIQUE)`);
   const personas = [
@@ -37,8 +40,8 @@ before(async () => {
     ['e-6', '30666777', 'repetido@ecologia.test', 1, CLAVE],
   ];
   for (const [id, dni, email, activo, clave] of personas) {
-    await admin.query('INSERT INTO rrhh_personal.employee (id,dni,firstName,lastName,email,isActive) VALUES (?,?,?,?,?,?)',
-      [id, dni, 'Nombre', 'Apellido', email, activo]);
+    await admin.query('INSERT INTO rrhh_personal.employee (id,dni,firstName,lastName,email,isActive,functionAreaId) VALUES (?,?,?,?,?,?,?)',
+      [id, dni, 'Nombre', 'Apellido', email, activo, id === 'e-1' ? 'a-1' : null]);
     if (clave) {
       await admin.query('INSERT INTO rrhh_personal.`user` (id,username,passwordHash,employeeId) VALUES (?,?,?,?)',
         [`u-${id}`, `usuario-${id}`, await bcrypt.hash(clave, 4), id]);
@@ -66,7 +69,8 @@ const ingresar = (email, clave) => t.ingresar(email, clave);
 
 test('busca solo empleados con usuario y prefiere la ficha activa', opciones, async () => {
   assert.deepEqual(await personal.buscarPorCorreo('uno@ecologia.test'),
-    [{ id: 'e-1', email: 'uno@ecologia.test', nombre: 'Nombre', apellido: 'Apellido', activo: true }]);
+    [{ id: 'e-1', email: 'uno@ecologia.test', nombre: 'Nombre', apellido: 'Apellido', activo: true, area: 'Dirección de Informática' }]);
+  assert.equal((await personal.buscarPorCorreo('dni@ecologia.test'))[0].area, null);
   assert.deepEqual(await personal.buscarPorCorreo('sinusuario@ecologia.test'), []);
   assert.deepEqual(await personal.buscarPorCorreo('únó@ecologia.test'), []);
   assert.deepEqual((await personal.buscarPorCorreo('repetido@ecologia.test')).map((e) => e.id), ['e-6']);

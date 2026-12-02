@@ -41,6 +41,18 @@ test('un pase emitido se verifica con jose usando solo el JWKS (HTTP)', async ()
   assert.ok(payload.jti);
   assert.equal(payload.roles, undefined);
   assert.equal(payload.rol, undefined);
+  assert.equal(payload.area, undefined);
+});
+
+test('el área de Personal viaja solo en pases de ingreso, limpia y acotada', async () => {
+  const emisor = crearEmisor({ claves: t.claves, issuer: ISSUER, pool: t.pool });
+  const jwks = createRemoteJWKSet(new URL(`${t.url}/.well-known/jwks.json`));
+  const leer = async (use, area) => (await jwtVerify(await emisor.emitir({ empleado: { ...ana, area }, aud: 'wiki', use }), jwks, { issuer: ISSUER, audience: 'wiki' })).payload;
+  assert.equal((await leer('login', ' Dirección\nde Informática ')).area, 'Dirección de Informática');
+  assert.equal((await leer('login', 'x'.repeat(500))).area.length, 120);
+  assert.equal((await leer('login', '   ')).area, undefined);
+  assert.equal((await leer('login', null)).area, undefined);
+  assert.equal((await leer('acceso', 'Informática')).area, undefined);
 });
 
 test('aud ajeno, firma ajena y pase vencido fallan', async () => {

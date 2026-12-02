@@ -1,8 +1,12 @@
-// Emisión de pases RS256. `rol` solo para los sistemas que lo toman de Personal. exp = iat + 60 s. jti único.
+// Emisión de pases RS256. `rol` solo para los sistemas que lo toman de Personal; `area` solo en pases de ingreso. exp = iat + 60 s. jti único.
 import { SignJWT } from 'jose';
 import { randomUUID } from 'node:crypto';
 
 export const VIDA_PASE_SEG = 60;
+
+/** Área del empleado en Personal: texto corto sin caracteres de control; vacío = no se informa. */
+// eslint-disable-next-line no-control-regex
+const areaLimpia = (a) => (typeof a === 'string' ? a.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120) : '');
 
 export function crearEmisor({ claves, issuer, ahora = () => Math.floor(Date.now() / 1000), pool }) {
   return {
@@ -17,6 +21,7 @@ export function crearEmisor({ claves, issuer, ahora = () => Math.floor(Date.now(
         name: `${empleado.nombre} ${empleado.apellido}`.trim(),
         use,
         ...(rol ? { rol } : {}),
+        ...(use === 'login' && areaLimpia(empleado.area) ? { area: areaLimpia(empleado.area) } : {}),
       })
         .setProtectedHeader({ alg: 'RS256', kid: claves.kid, typ: 'JWT' })
         .setIssuer(issuer)

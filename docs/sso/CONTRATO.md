@@ -24,6 +24,7 @@ docs/sso/        este contrato y vectores/
 - JWKS público: `GET /.well-known/jwks.json`.
 - Claims: `iss`, `aud` (id del sistema), `sub` (id del empleado), `email` (minúsculas), `name`, `use` (`acceso`|`login`), `iat`, `exp` (= iat + 60 s), `jti` (único).
 - `rol` (opcional, decidido 2026-11-30): rol cargado en Personal para ese `aud`. El portal lo envía solo a los sistemas con `rol_base` (el valor por defecto si no hay fila); sin el claim, el sistema conserva su rol local. Se aplica únicamente con `use=login`.
+- `area` (opcional, decidido 2026-12-02): nombre del área del empleado en Personal (texto, hasta 120 caracteres, sin caracteres de control). Solo se envía en pases `use=login`; sin el claim el sistema conserva el área local. Los sistemas que no la usan la ignoran.
 
 ## 2. Verificación (orden fijo; el primer fallo corta)
 1. Formato y `alg`: solo RS256 (rechaza `none`, HS256, etc.) → motivo `alg` / `formato`
