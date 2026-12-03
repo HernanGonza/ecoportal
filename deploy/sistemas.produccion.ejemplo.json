@@ -41,7 +41,7 @@
     "id": "ecodatos",
     "nombre": "ECOdatos",
     "descripcion": "Formularios y datos ambientales",
-    "icono": "doc",
+    "icono": "barras",
     "url_login": "https://ecodatos.ecologia.misiones.gob.ar/functions/v1/sso/login",
     "url_acceso": "https://ecodatos.ecologia.misiones.gob.ar/functions/v1/sso/acceso",
     "siempre_visible": false
@@ -50,7 +50,7 @@
     "id": "alertatemprana",
     "nombre": "Alerta Temprana",
     "descripcion": "Pronósticos, alertas y riesgo de incendios",
-    "icono": "doc",
+    "icono": "sol",
     "url_login": "https://tramites.ecologia.misiones.gob.ar/api/sso/login",
     "url_acceso": "https://tramites.ecologia.misiones.gob.ar/api/sso/acceso",
     "siempre_visible": false
