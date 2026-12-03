@@ -63,6 +63,22 @@
     "url_login": "https://ecocorreo.ecologia.misiones.gob.ar/",
     "solo_enlace": true,
     "siempre_visible": true,
-    "solo_para": ["CORREO_1@ecologia.misiones.gob.ar", "CORREO_2@ecologia.misiones.gob.ar"]
+    "solo_para": [
+      "CORREO_1@ecologia.misiones.gob.ar",
+      "CORREO_2@ecologia.misiones.gob.ar"
+    ]
+  },
+  {
+    "id": "ecocorreo-admin",
+    "nombre": "ECOcorreo Admin",
+    "descripcion": "Administración del servidor de correo (Stalwart)",
+    "icono": "llave",
+    "url_login": "https://mail.sistemas.ecologia.misiones.gob.ar/admin",
+    "solo_enlace": true,
+    "siempre_visible": true,
+    "solo_para": [
+      "CORREO_1@ecologia.misiones.gob.ar",
+      "CORREO_2@ecologia.misiones.gob.ar"
+    ]
   }
 ]
