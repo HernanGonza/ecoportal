@@ -38,6 +38,11 @@ export async function validarVolver(pool, volver, opts) {
   return s ? s.id : null;
 }
 
+/** Una tarjeta con `solo_para` la ven únicamente esas personas (correo en minúscula). */
+export function visiblePara(s, correo = '') {
+  return !Array.isArray(s.solo_para) || s.solo_para.includes(String(correo).toLowerCase());
+}
+
 export function crearTarjetas({ pool, sesiones, emisor, personal, config, log, fetchImpl = fetch, ahora = () => Date.now() }) {
   const opts = { desarrollo: config.desarrollo, log };
   const frescura = config.tarjetas.cacheSeg * 1000;
@@ -90,7 +95,7 @@ export function crearTarjetas({ pool, sesiones, emisor, personal, config, log, f
 
   return {
     async listar(sesion, { forzar = false } = {}) {
-      const sistemas = await sistemasActivos(pool, opts);
+      const sistemas = (await sistemasActivos(pool, opts)).filter((s) => visiblePara(s, sesion.email));
       const cache = forzar ? {} : sesion.cache ?? {};
       if (forzar) await sesiones.guardarCache(sesion.idHash, {});
       return sistemas.map((s) => vista(s, cache[s.id], sesion.email));
@@ -108,7 +113,7 @@ export function crearTarjetas({ pool, sesiones, emisor, personal, config, log, f
 
     /** Todas en paralelo; cada una con su timeout de 3 s. */
     async consultarTodas(sesion, { forzar = false } = {}) {
-      const sistemas = await sistemasActivos(pool, opts);
+      const sistemas = (await sistemasActivos(pool, opts)).filter((s) => visiblePara(s, sesion.email));
       return Promise.all(sistemas.map((s) => this.consultar(sesion, s, { forzar })));
     },
   };

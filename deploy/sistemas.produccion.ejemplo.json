@@ -54,5 +54,15 @@
     "url_login": "https://tramites.ecologia.misiones.gob.ar/api/sso/login",
     "url_acceso": "https://tramites.ecologia.misiones.gob.ar/api/sso/acceso",
     "siempre_visible": false
+  },
+  {
+    "id": "ecocorreo",
+    "nombre": "ECOcorreo",
+    "descripcion": "Correo del equipo de desarrollo y de ECOtrámites",
+    "icono": "correo",
+    "url_login": "https://ecocorreo.ecologia.misiones.gob.ar/",
+    "solo_enlace": true,
+    "siempre_visible": true,
+    "solo_para": ["CORREO_1@ecologia.misiones.gob.ar", "CORREO_2@ecologia.misiones.gob.ar"]
   }
 ]

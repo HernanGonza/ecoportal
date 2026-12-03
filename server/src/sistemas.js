@@ -32,8 +32,13 @@ export function validarSistemas(lista, { produccion }) {
     if (s.rol_base !== undefined && (typeof s.rol_base !== 'string' || !RE_ID.test(s.rol_base))) {
       throw new ErrorUso(`sistema "${id}": rol_base inválido`);
     }
+    if (s.solo_para !== undefined && (!Array.isArray(s.solo_para) || !s.solo_para.length
+        || s.solo_para.some((c) => typeof c !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim())))) {
+      throw new ErrorUso(`sistema "${id}": solo_para debe ser una lista no vacía de correos`);
+    }
     return {
       id,
+      solo_para: s.solo_para ? [...new Set(s.solo_para.map((c) => c.trim().toLowerCase()))] : null,
       rol_base: s.rol_base ?? null,
       nombre: s.nombre.trim().slice(0, 100),
       descripcion: (s.descripcion ?? '').slice(0, 500),
@@ -55,13 +60,13 @@ export async function cargarSistemas(pool, lista, { produccion }) {
     await cli.query('BEGIN');
     for (const f of filas) {
       await cli.query(
-        `INSERT INTO sso_sistemas (id,nombre,descripcion,icono,url_login,url_acceso,siempre_visible,activo,rol_base,solo_enlace)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        `INSERT INTO sso_sistemas (id,nombre,descripcion,icono,url_login,url_acceso,siempre_visible,activo,rol_base,solo_enlace,solo_para)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
          ON CONFLICT (id) DO UPDATE SET nombre=EXCLUDED.nombre, descripcion=EXCLUDED.descripcion, icono=EXCLUDED.icono,
            url_login=EXCLUDED.url_login, url_acceso=EXCLUDED.url_acceso,
            siempre_visible=EXCLUDED.siempre_visible, activo=EXCLUDED.activo, rol_base=EXCLUDED.rol_base,
-           solo_enlace=EXCLUDED.solo_enlace`,
-        [f.id, f.nombre, f.descripcion, f.icono, f.url_login, f.url_acceso, f.siempre_visible, f.activo, f.rol_base, f.solo_enlace]);
+           solo_enlace=EXCLUDED.solo_enlace, solo_para=EXCLUDED.solo_para`,
+        [f.id, f.nombre, f.descripcion, f.icono, f.url_login, f.url_acceso, f.siempre_visible, f.activo, f.rol_base, f.solo_enlace, f.solo_para]);
     }
     await cli.query('COMMIT');
   } catch (e) {

@@ -8,7 +8,7 @@ import { crearSesiones } from './sesiones.js';
 import { claveIp } from './ip.js';
 import { crearLimitadorPedidos } from './pedidos.js';
 import { rolPara } from './roles.js';
-import { crearTarjetas, sistemaActivo, sistemasActivos, validarVolver } from './tarjetas.js';
+import { crearTarjetas, sistemaActivo, sistemasActivos, validarVolver, visiblePara } from './tarjetas.js';
 
 /**
  * Dependencias inyectables: { config, pool, personal, claves, log, fetchImpl?, ahora? (seg), ahoraMs? }
@@ -188,7 +188,7 @@ export function crearApp(deps) {
   // Una sola: el cliente lanza una por tarjeta y cada una aparece al responder.
   app.get('/api/tarjetas/:id/estado', exigirSesion, limitarForzar, async (req, res) => {
     const s = await sistemaActivo(pool, req.params.id, optsSis);
-    if (!s) return res.status(404).json({ error: 'sistema' });
+    if (!s || !visiblePara(s, req.sesion.email)) return res.status(404).json({ error: 'sistema' });
     res.json({ tarjeta: await tarjetas.consultar(req.sesion, s, { forzar: forzar(req) }) });
   });
 
@@ -198,7 +198,7 @@ export function crearApp(deps) {
     return l.permitido ? next() : demasiados(res, l);
   }, async (req, res) => {
     const s = await sistemaActivo(pool, req.params.id, optsSis);
-    if (!s || s.solo_enlace) return res.status(404).json({ error: 'sistema' });
+    if (!s || s.solo_enlace || !visiblePara(s, req.sesion.email)) return res.status(404).json({ error: 'sistema' });
     const r = await resolverCorreo(personal, req.sesion.email);
     if (r.estado !== 'ok' || !r.empleado.activo) {
       log('entrar_rechazado', { motivo: r.estado, sistema: s.id });
