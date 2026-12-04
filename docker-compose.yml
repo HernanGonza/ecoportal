@@ -45,6 +45,8 @@ services:
       PORTAL_URL: ${PORTAL_URL:-https://ecoportal.ecologia.misiones.gob.ar}
       # Prefijo público ('/' en dominio propio): la cookie de sesión usa Path=<prefijo>.
       PORTAL_BASE_PATH: ${PORTAL_BASE_PATH:-/}
+      # Correos (separados por comas) que ven el panel "Administrar" y pueden agregar tarjetas.
+      PORTAL_ADMINS: ${PORTAL_ADMINS:-}
       # Clave privada de firma: archivo montado de solo lectura (ver "volumes"). Nunca en el repo ni en la imagen.
       SSO_PRIVATE_KEY_PATH: /run/secrets/sso-private.pem
       SSO_KID: ${SSO_KID:-}

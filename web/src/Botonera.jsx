@@ -11,7 +11,7 @@ const conTimeout = (p) =>
   Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), TIMEOUT_CLIENTE))]);
 
 // Estados de tarjeta del servidor: disponible | consultando | sin_acceso (se oculta) | no_disponible (gris).
-export default function Botonera({ api, sesion, enviar, onSalir }) {
+export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }) {
   const [tarjetas, setTarjetas] = useState(null); // lista en el orden del servidor
   const [pendientes, setPendientes] = useState(0);
   const [error, setError] = useState(false); // no se pudo cargar la lista
@@ -101,6 +101,7 @@ export default function Botonera({ api, sesion, enviar, onSalir }) {
         <Logo className="logo-cabecera" />
         <div className="acciones">
           <BotonTema />
+          {onAdministrar && <button type="button" className="secundario" onClick={onAdministrar}>Administrar</button>}
           <button type="button" className="secundario" onClick={() => tarjetas && consultar(tarjetas, true)} disabled={pendientes > 0}>Actualizar</button>
           <button type="button" className="secundario" onClick={onSalir}>Cerrar sesión</button>
         </div>

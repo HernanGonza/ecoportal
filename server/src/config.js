@@ -108,6 +108,8 @@ export function leerConfig(env = process.env) {
   return {
     produccion,
     desarrollo,
+    // Quienes pueden administrar las tarjetas desde el front (correos separados por comas).
+    admins: String(env.PORTAL_ADMINS ?? '').split(',').map((c) => c.trim().toLowerCase()).filter(Boolean),
     puerto: num('PORT', 3000),
     databaseUrl: req('DATABASE_URL'),
     issuer: req('SSO_ISSUER'),

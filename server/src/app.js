@@ -8,6 +8,7 @@ import { crearSesiones } from './sesiones.js';
 import { claveIp } from './ip.js';
 import { crearLimitadorPedidos } from './pedidos.js';
 import { rolPara } from './roles.js';
+import { montarAdmin, esAdmin } from './admin.js';
 import { crearTarjetas, sistemaActivo, sistemasActivos, validarVolver, visiblePara } from './tarjetas.js';
 
 /**
@@ -35,7 +36,7 @@ export function crearApp(deps) {
   let origenesForm = { ts: 0, lista: [] };
   const formAction = async () => {
     if ((deps.ahoraMs ?? Date.now)() - origenesForm.ts > 30_000) {
-      const lista = [...new Set((await sistemasActivos(pool, optsSis)).map((s) => new URL(s.url_login).origin))];
+      const lista = [...new Set((await sistemasActivos(pool, optsSis)).filter((s) => !s.solo_enlace).map((s) => new URL(s.url_login).origin))];
       origenesForm = { ts: (deps.ahoraMs ?? Date.now)(), lista };
     }
     return ["'self'", ...origenesForm.lista].join(' ');
@@ -61,7 +62,7 @@ export function crearApp(deps) {
     .json({ error: 'demasiados_pedidos', reintentarSeg: l.reintentarSeg });
   // Defensa extra contra POST entre sitios (además de SameSite=Lax).
   app.use((req, res, next) => {
-    if (req.method === 'POST' && req.path.startsWith('/api/')) {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path.startsWith('/api/')) {
       const origen = req.headers.origin;
       if (origen) {
         if (origen !== origenPortal) return res.status(403).json({ error: 'origen' });
@@ -160,6 +161,7 @@ export function crearApp(deps) {
     const [nombre] = req.sesion.nombre.split(' ');
     res.json({
       empleado: { id: req.sesion.empleado_id, nombre, nombreCompleto: req.sesion.nombre, email: req.sesion.email },
+      admin: esAdmin(config, req.sesion.email),
       volver: await validarVolver(pool, req.query.volver, optsSis),
     });
   });
@@ -209,6 +211,8 @@ export function crearApp(deps) {
     log('entrar_ok', { empleado: r.empleado.id, sistema: s.id });
     res.json({ url_login: s.url_login, token });
   });
+
+  montarAdmin(app, { pool, config, log, exigirSesion });
 
   app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
     // Nunca err.message (body-parser puede incluir fragmentos del cuerpo): solo tipo/nombre.

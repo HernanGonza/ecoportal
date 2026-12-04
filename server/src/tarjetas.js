@@ -12,10 +12,14 @@ export function urlPermitida(u, desarrollo = false) {
   } catch { return false; }
 }
 
+const protocolo = (u) => { try { return new URL(u).protocol; } catch { return ''; } };
+
 /** Filtra filas con URL inválida (no rompe al resto); registra solo el id. */
 function validas(rows, desarrollo, log) {
   return rows.filter((s) => {
-    const ok = urlPermitida(s.url_login, desarrollo) && urlPermitida(s.url_acceso, desarrollo);
+    // Un enlace directo es solo un <a>: no viaja ningún pase, así que sirve también una IP interna por http.
+    const ok = s.solo_enlace ? /^https?:$/.test(protocolo(s.url_login))
+      : urlPermitida(s.url_login, desarrollo) && urlPermitida(s.url_acceso, desarrollo);
     if (!ok) log?.('sistema_url_invalida', { sistema: s.id });
     return ok;
   });

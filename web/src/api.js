@@ -34,6 +34,11 @@ export const api = {
   estado: (id, forzar = false) =>
     pedir('GET', `/api/tarjetas/${encodeURIComponent(id)}/estado${q({ forzar: forzar ? '1' : '' })}`),
   entrar: (id) => pedir('POST', `/api/entrar/${encodeURIComponent(id)}`),
+  // Administración de tarjetas (solo personas listadas en PORTAL_ADMINS).
+  adminLista: () => pedir('GET', '/api/admin/sistemas'),
+  adminAlta: (datos) => pedir('POST', '/api/admin/sistemas', datos),
+  adminCambio: (id, datos) => pedir('PUT', `/api/admin/sistemas/${encodeURIComponent(id)}`, datos),
+  adminBaja: (id) => pedir('DELETE', `/api/admin/sistemas/${encodeURIComponent(id)}`),
 };
 
 // POST autoenviado por formulario oculto: el pase nunca viaja en la URL.
