@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "module": "commonjs", "target": "ES2022", "moduleResolution": "node", "esModuleInterop": true,
+    "experimentalDecorators": true, "emitDecoratorMetadata": true,
+    "strict": true, "strictPropertyInitialization": false, "skipLibCheck": true,
+    "resolveJsonModule": true, "types": ["jest", "node"]
+  },
+  "include": ["src", "test"]
+}
