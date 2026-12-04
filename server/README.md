@@ -21,7 +21,7 @@ las filas inválidas se ignoran y se registra solo su id.
 | `LIMITE_POR_IP` | 20 | Fallos por IP (muchos correos desde una IP) |
 | `LIMITE_POR_CORREO` | 50 | Tope GLOBAL por correo (adivinanza distribuida masiva) |
 | `LIMITE_ENTRAR_MIN` | 30 | `POST /api/entrar/:id` por sesión y minuto |
-| `LIMITE_FORZAR_MIN` | 6 | Tarjetas con `forzar=1` por sesión y minuto |
+| `LIMITE_FORZAR_MIN` | 60 | Tarjetas con `forzar=1` por sesión y minuto (un «Actualizar» consulta una por tarjeta) |
 | `PURGA_INTERVALO_SEG` / `JTI_RETENCION_DIAS` | 600 / 30 | Purga de sesiones, jti, intentos y altcha_usados |
 
 Todos los números deben ser enteros positivos; un valor inválido (`abc`, `0`, `-1`) aborta el arranque.

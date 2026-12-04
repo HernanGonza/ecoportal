@@ -130,7 +130,7 @@ export function leerConfig(env = process.env) {
       porIpMin: num('ALTCHA_LIMITE_IP_MIN', 30, 1, LIMITE_MAX),
     },
     // Pedidos por minuto: /api/entrar por sesión y tarjetas con forzar=1 por sesión.
-    pedidos: { entrarMin: num('LIMITE_ENTRAR_MIN', 30, 1, LIMITE_MAX), forzarMin: num('LIMITE_FORZAR_MIN', 6, 1, LIMITE_MAX) },
+    pedidos: { entrarMin: num('LIMITE_ENTRAR_MIN', 30, 1, LIMITE_MAX), forzarMin: num('LIMITE_FORZAR_MIN', 60, 1, LIMITE_MAX) },
     purgaSeg: num('PURGA_INTERVALO_SEG', 600, 10, 86_400),
     jtiRetencionDias: num('JTI_RETENCION_DIAS', 30, 1, 3650),
     sesionSegundos: 8 * 3600,

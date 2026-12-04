@@ -22,13 +22,15 @@ export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }
   // Lanza una consulta por tarjeta; cada una se pinta al responder.
   const consultar = useCallback((lista, forzar) => {
     const mia = ++ronda.current;
-    const aConsultar = lista.filter((t) => forzar || t.pendiente);
+    // Los enlaces directos no se consultan: no hay nada que actualizar y cada pedido forzado cuenta para el límite.
+    const aConsultar = lista.filter((t) => !t.enlace && (forzar || t.pendiente));
     setPendientes(aConsultar.length);
     aConsultar.forEach(async (t) => {
       let nueva;
       try {
         const r = await conTimeout(api.estado(t.id, forzar));
         if (r.ok && r.data?.tarjeta) nueva = r.data.tarjeta;
+        else if (r.status === 429) nueva = { ...t, pendiente: false }; // límite de pedidos: no es una falla del sistema; se conserva lo que había
       } catch { /* cae al estado de falla */ }
       if (mia !== ronda.current) return;
       // Falla: las siempre_visible siguen disponibles (sin rol); el resto queda gris.

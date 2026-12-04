@@ -309,3 +309,22 @@ describe('Aviso de entorno de prueba', () => {
     expect(screen.queryByText('Entorno de prueba')).not.toBeInTheDocument();
   });
 });
+
+describe('Actualizar', () => {
+  it('con límite de pedidos (429) conserva las tarjetas en vez de deshabilitarlas, y no consulta los enlaces', async () => {
+    const estado = conSesion();
+    const { api } = crearApi({ estado });
+    const original = api.estado;
+    api.estado = vi.fn(async (id, f) => (f ? { ok: false, status: 429, data: { error: 'demasiados_pedidos' } } : original(id, f)));
+    render(<App api={api} enviar={() => {}} />);
+    const boton = await screen.findByRole('button', { name: 'Actualizar' });
+    await waitFor(() => expect(boton).not.toBeDisabled());
+    const antes = screen.queryAllByText('No disponible').length;
+    await userEvent.setup().click(boton);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Actualizar' })).not.toBeDisabled());
+    expect(screen.queryAllByText('No disponible').length).toBe(antes);
+    const tarjetas = (await api.tarjetas()).data.tarjetas;
+    const forzados = api.estado.mock.calls.filter((c) => c[1]).map((c) => c[0]);
+    for (const t of tarjetas.filter((x) => x.enlace)) expect(forzados).not.toContain(t.id);
+  });
+});
