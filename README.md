@@ -50,9 +50,25 @@ Todo sale del entorno; nada de URLs ni secretos en el código. Hay un ejemplo en
 | `ALTCHA_HMAC_KEY` | Clave del captcha (32+ caracteres) |
 | `PERSONAL_ADAPTER`, `PERSONAL_DATABASE_URL` | Base de Personal (`mysql`) con un usuario de solo lectura |
 | `PORTAL_ADMINS` | Correos que ven el panel Administrar |
+| `ECOCLAVES_ADMIN_URL`, `ECOCLAVES_ADMIN_TOKEN`, `ECOCLAVES_URL` | Opcional. Activa el botón "Crear mi cuenta" de ECOclaves: el portal invita al correo de la sesión por `/admin/invite` y lleva a la persona al registro (ver abajo) |
 | `TRUST_PROXY` | Cantidad exacta de proxies delante de la API |
 
 El portal **falla cerrado**: solo `NODE_ENV=development` habilita lo inseguro (claves efímeras, http, adaptador de prueba).
+
+## Alta de cuentas en ECOclaves
+
+Con `ECOCLAVES_ADMIN_URL`, `ECOCLAVES_ADMIN_TOKEN` (en texto, no el hash) y `ECOCLAVES_URL`, la tarjeta de ECOclaves
+pregunta si la persona ya tiene cuenta (solo lee, por su correo de la sesión):
+
+- **Con cuenta:** es un enlace al ingreso, que igual pide la clave maestra.
+- **Sin cuenta:** dice "Sin cuenta configurada"; al tocarla el portal la invita y la lleva al registro. Al volver a la
+  pestaña del portal la tarjeta se actualiza sola.
+- **Si ECOclaves no responde:** queda como enlace común.
+
+La tarjeta se reconoce por el id `ecoclaves` o porque apunta a la misma dirección que `ECOCLAVES_URL`.
+
+En ECOclaves: `SIGNUPS_ALLOWED=false`. El portal tiene que poder entrar a `/admin` (ver `ADMIN_REDES` allá).
+Una invitación sin usar queda abierta hasta que la persona termina su registro.
 
 ## Despliegue
 

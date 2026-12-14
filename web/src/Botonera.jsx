@@ -15,6 +15,7 @@ export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }
   const [tarjetas, setTarjetas] = useState(null); // lista en el orden del servidor
   const [pendientes, setPendientes] = useState(0);
   const [error, setError] = useState(false); // no se pudo cargar la lista
+  const [creando, setCreando] = useState(false); // alta en ECOclaves en curso
   const volverHecho = useRef(false);
   const cargarRef = useRef(null);
   const ronda = useRef(0); // descarta respuestas de una ronda anterior (Actualizar)
@@ -23,16 +24,18 @@ export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }
   const consultar = useCallback((lista, forzar) => {
     const mia = ++ronda.current;
     // Los enlaces directos no se consultan: no hay nada que actualizar y cada pedido forzado cuenta para el límite.
-    const aConsultar = lista.filter((t) => !t.enlace && (forzar || t.pendiente));
+    // La excepción es la de ECOclaves (`consultar`): sigue siendo un enlace, pero puede no haber cuenta todavía.
+    const aConsultar = lista.filter((t) => t.consultar || (!t.enlace && (forzar || t.pendiente)));
     setPendientes(aConsultar.length);
     aConsultar.forEach(async (t) => {
       let nueva;
       try {
-        const r = await conTimeout(api.estado(t.id, forzar));
+        const r = await conTimeout(api.estado(t.id, forzar && !t.enlace));
         if (r.ok && r.data?.tarjeta) nueva = r.data.tarjeta;
         else if (r.status === 429) nueva = { ...t, pendiente: false }; // límite de pedidos: no es una falla del sistema; se conserva lo que había
       } catch { /* cae al estado de falla */ }
       if (mia !== ronda.current) return;
+      if (!nueva && t.enlace) nueva = t; // sin respuesta: queda como enlace
       // Falla: las siempre_visible siguen disponibles (sin rol); el resto queda gris.
       if (!nueva) nueva = { ...t, estado: t.siempre_visible ? 'disponible' : 'no_disponible', rol: null, pendiente: false };
       setTarjetas((prev) => prev.map((x) => (x.id === t.id ? nueva : x)));
@@ -82,6 +85,47 @@ export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }
     }
   }, [api, enviar]);
 
+  // Alta en ECOclaves: el servidor invita al correo de la sesión y devuelve a dónde seguir. ECOclaves pide su clave maestra aparte.
+  const crearCuenta = useCallback(async () => {
+    const abrirWeb = (url) => { if (/^https?:\/\//i.test(url)) window.open(url, 'sso-ecoclaves', 'noopener,noreferrer'); };
+    setCreando(true);
+    try {
+      const r = await api.ecoclavesAlta();
+      if (r.status === 429) return mensaje('Demasiados intentos', 'Esperá un momento y probá de nuevo.');
+      if (!r.ok || !r.data?.url) return mensaje('No pudimos crear tu cuenta', 'Probá de nuevo en unos minutos.');
+      if (r.data.estado === 'ya_existe') {
+        const q = await mensaje('Ya tenés una cuenta', 'Ingresá a ECOclaves con tu correo y tu clave maestra. Si empezaste a crearla y no la terminaste, retomá el registro.', {
+          icono: 'info', boton: 'Ingresar', cancelar: 'Terminar mi registro',
+        });
+        if (q.isConfirmed) abrirWeb(r.data.url);
+        else if (q.dismiss === 'cancel' && r.data.registro) abrirWeb(r.data.registro);
+        return;
+      }
+      const q = await mensaje('Creá tu cuenta de ECOclaves', 'Te llevamos al registro con tu correo ya cargado. Elegí una clave maestra que puedas recordar: nadie más la conoce y no se puede recuperar.', {
+        icono: 'info', boton: 'Continuar', cancelar: 'Cancelar',
+      });
+      if (q.isConfirmed) abrirWeb(r.data.url);
+    } catch {
+      mensaje('No pudimos crear tu cuenta', 'Revisá tu conexión y probá de nuevo.');
+    } finally {
+      setCreando(false);
+    }
+  }, [api]);
+
+  // El registro se hace en otra pestaña: al volver al portal se pregunta de nuevo.
+  useEffect(() => {
+    const sinCuenta = tarjetas?.find((t) => t.sin_cuenta);
+    if (!sinCuenta) return undefined;
+    const revisar = async () => {
+      try {
+        const r = await conTimeout(api.estado(sinCuenta.id, false));
+        if (r.ok && r.data?.tarjeta) setTarjetas((prev) => prev.map((x) => (x.id === sinCuenta.id ? r.data.tarjeta : x)));
+      } catch { /* se prueba la próxima vez */ }
+    };
+    window.addEventListener('focus', revisar);
+    return () => window.removeEventListener('focus', revisar);
+  }, [tarjetas, api]);
+
   // `sesion.volver` ya viene validado por el servidor (id activo); aun así solo se abre si está en la lista
   // y disponible. Un sistema sin acceso/no disponible no se abre (y su enlace "sin acceso" no trae ?volver: sin bucles).
   useEffect(() => {
@@ -126,11 +170,14 @@ export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }
               <span className="nombre">{titulo}</span>
               <span className="desc">{t.descripcion}</span>
               {gris && <span className="nodisp">No disponible</span>}
+              {t.sin_cuenta && <span className="sincuenta">Sin cuenta configurada</span>}
             </>
           );
           return (
             <li key={t.id}>
-              {t.enlace ? (
+              {t.sin_cuenta ? (
+                <button type="button" className="tarjeta" disabled={creando} onClick={crearCuenta}>{contenido}</button>
+              ) : t.enlace ? (
                 // Sin ingreso único: se abre el sistema, que pide su propia contraseña.
                 <a className="tarjeta" href={t.enlace} target={`sso-${t.id}`} rel="noopener noreferrer">{contenido}</a>
               ) : (

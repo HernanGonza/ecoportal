@@ -33,6 +33,8 @@ export const api = {
   // Una consulta por tarjeta (timeout de 3 s en el servidor).
   estado: (id, forzar = false) =>
     pedir('GET', `/api/tarjetas/${encodeURIComponent(id)}/estado${q({ forzar: forzar ? '1' : '' })}`),
+  // Crea la invitación a ECOclaves para el correo de la sesión (solo si el servidor la tiene activada).
+  ecoclavesAlta: () => pedir('POST', '/api/ecoclaves/alta'),
   entrar: (id) => pedir('POST', `/api/entrar/${encodeURIComponent(id)}`),
   // Administración de tarjetas (solo personas listadas en PORTAL_ADMINS).
   adminLista: () => pedir('GET', '/api/admin/sistemas'),

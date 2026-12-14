@@ -136,6 +136,7 @@ altcha-widget { display: block; margin-top: 1rem; max-width: 100%;
 .tarjeta.gris .nombre, .tarjeta.gris .desc { color: var(--gris-texto); }
 .tarjeta.gris .icono { color: var(--gris-texto); filter: grayscale(1); opacity: .7; }
 .nodisp { margin-top: .3rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.sincuenta { margin-top: .5rem; font-size: .75rem; font-weight: 700; color: var(--texto); background: var(--suave-verde); padding: .15rem .6rem; border-radius: 999px; align-self: flex-start; }
 .buscando { color: var(--texto-suave); }
 /* Pie común de los sistemas Eco. La firma de Misiones no se recolorea: va sobre una placa clara. */
 .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; background: url('./assets/patron-flores.svg') right center / auto 100% no-repeat, #1f3329; color: #fff; font-size: .875rem; }

@@ -9,6 +9,7 @@ import { claveIp } from './ip.js';
 import { crearLimitadorPedidos } from './pedidos.js';
 import { rolPara } from './roles.js';
 import { montarAdmin, esAdmin } from './admin.js';
+import { crearEcoclaves } from './ecoclaves.js';
 import { crearTarjetas, sistemaActivo, sistemasActivos, validarVolver, visiblePara } from './tarjetas.js';
 
 /**
@@ -20,11 +21,14 @@ export function crearApp(deps) {
   const sesiones = crearSesiones({ pool, config });
   const limites = crearLimites({ pool, config });
   const altcha = crearAltcha({ pool, hmacKey: config.altchaHmacKey, maxnumber: config.altcha.maxnumber });
+  const ecoclaves = crearEcoclaves({ config, log, fetchImpl: deps.fetchImpl });
   const tarjetas = crearTarjetas({
+    ecoclaves,
     pool, sesiones, emisor, personal, config, log, fetchImpl: deps.fetchImpl, ahora: deps.ahoraMs,
   });
   const limAltcha = crearLimitadorPedidos({ max: config.altcha.porIpMin, ahora: deps.ahoraMs });
   const limEntrar = crearLimitadorPedidos({ max: config.pedidos.entrarMin, ahora: deps.ahoraMs });
+  const limAlta = crearLimitadorPedidos({ max: config.pedidos.altaMin, ahora: deps.ahoraMs });
   const limForzar = crearLimitadorPedidos({ max: config.pedidos.forzarMin, ahora: deps.ahoraMs });
   const optsSis = { desarrollo: config.desarrollo, log };
   const origenPortal = new URL(config.portalUrl).origin;
@@ -211,6 +215,27 @@ export function crearApp(deps) {
     log('entrar_ok', { empleado: r.empleado.id, sistema: s.id });
     res.json({ url_login: s.url_login, token });
   });
+
+  // Alta en ECOclaves: invita al correo de la sesión (nunca uno recibido en el cuerpo) si la persona sigue activa en Personal.
+  if (ecoclaves) {
+    app.post('/api/ecoclaves/alta', exigirSesion, (req, res, next) => {
+      const l = limAlta.golpe(req.sesion.idHash);
+      return l.permitido ? next() : demasiados(res, l);
+    }, async (req, res) => {
+      const r = await resolverCorreo(personal, req.sesion.email);
+      if (r.estado !== 'ok' || !r.empleado.activo) {
+        log('ecoclaves_alta_rechazada', { motivo: r.estado });
+        return res.status(403).json({ error: 'sin_acceso' });
+      }
+      try {
+        const alta = await ecoclaves.alta(r.correo);
+        log('ecoclaves_alta', { empleado: r.empleado.id, estado: alta.estado });
+        res.json(alta);
+      } catch {
+        res.status(502).json({ error: 'ecoclaves' });
+      }
+    });
+  }
 
   montarAdmin(app, { pool, config, log, exigirSesion });
 

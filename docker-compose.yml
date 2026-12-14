@@ -47,6 +47,10 @@ services:
       PORTAL_BASE_PATH: ${PORTAL_BASE_PATH:-/}
       # Correos (separados por comas) que ven el panel "Administrar" y pueden agregar tarjetas.
       PORTAL_ADMINS: ${PORTAL_ADMINS:-}
+      # Alta de cuentas en ECOclaves por invitación (opcional: sin ECOCLAVES_ADMIN_URL el botón no aparece).
+      ECOCLAVES_ADMIN_URL: ${ECOCLAVES_ADMIN_URL:-}
+      ECOCLAVES_ADMIN_TOKEN: ${ECOCLAVES_ADMIN_TOKEN:-}
+      ECOCLAVES_URL: ${ECOCLAVES_URL:-}
       # Clave privada de firma: archivo montado de solo lectura (ver "volumes"). Nunca en el repo ni en la imagen.
       SSO_PRIVATE_KEY_PATH: /run/secrets/sso-private.pem
       SSO_KID: ${SSO_KID:-}
@@ -76,6 +80,7 @@ services:
       - "ecowiki.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
       - "ecodatos.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
       - "tramites.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
+      - "ecoclaves.ecologia.misiones.gob.ar:${HAPROXY_INTERNO:-10.0.0.20}"
     # Sin "ports": solo portal-web la alcanza.
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/.well-known/jwks.json').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]

@@ -328,3 +328,55 @@ describe('Actualizar', () => {
     for (const t of tarjetas.filter((x) => x.enlace)) expect(forzados).not.toContain(t.id);
   });
 });
+
+describe('Alta en ECOclaves', () => {
+  const enlace = 'https://ecoclaves.example/#/login?email=ana%40ecologia.test';
+  const url = 'https://ecoclaves.example/#/signup?email=ana%40ecologia.test';
+  const tarjeta = (sinCuenta) => ({
+    id: 'ecoclaves', nombre: 'ECOclaves', descripcion: 'Contraseñas', icono: 'llave', siempre_visible: true, rol: null,
+    estado: 'disponible', pendiente: false, enlace, consultar: true, ...(sinCuenta === undefined ? {} : { sin_cuenta: sinCuenta }),
+  });
+  // La lista llega enseguida; si hay cuenta o no, lo dice la consulta de la tarjeta.
+  function conTarjeta(sinCuenta, respuesta = { status: 200, data: { estado: 'invitado', url } }) {
+    const { api } = crearApi({ estado: conSesion() });
+    api.tarjetas = vi.fn(async () => ({ status: 200, ok: true, data: { tarjetas: [tarjeta()] } }));
+    api.estado = vi.fn(async () => ({ status: 200, ok: true, data: { tarjeta: tarjeta(sinCuenta) } }));
+    api.ecoclavesAlta = vi.fn(async () => ({ status: respuesta.status, ok: respuesta.status < 400, data: respuesta.data }));
+    return api;
+  }
+  const sinConfigurar = () => screen.findByRole('button', { name: /ECOclaves.*Sin cuenta configurada/ });
+
+  it('con cuenta: la tarjeta es el enlace al ingreso', async () => {
+    const api = conTarjeta(false);
+    render(<App api={api} />);
+    expect(await screen.findByRole('link', { name: /ECOclaves/ })).toHaveAttribute('href', enlace);
+    expect(api.estado).toHaveBeenCalledWith('ecoclaves', false);
+    expect(screen.queryByText('Sin cuenta configurada')).not.toBeInTheDocument();
+  });
+
+  it('sin cuenta: la tarjeta lo dice y al tocarla abre el registro', async () => {
+    render(<App api={conTarjeta(true)} />);
+    const user = userEvent.setup();
+    await user.click(await sinConfigurar());
+    expect(await screen.findByRole('dialog')).toHaveTextContent('no se puede recuperar');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() => expect(abrirVentana).toHaveBeenCalledWith(url, 'sso-ecoclaves', 'noopener,noreferrer'));
+  });
+
+  it('al volver a la pestaña se actualiza si ya hizo la cuenta', async () => {
+    const api = conTarjeta(true);
+    render(<App api={api} />);
+    await sinConfigurar();
+    api.estado.mockImplementation(async () => ({ status: 200, ok: true, data: { tarjeta: tarjeta(false) } }));
+    fireEvent(window, new Event('focus'));
+    expect(await screen.findByRole('link', { name: /ECOclaves/ })).toBeInTheDocument();
+  });
+
+  it('si ECOclaves falla al crear: mensaje y no abre nada', async () => {
+    render(<App api={conTarjeta(true, { status: 502, data: { error: 'ecoclaves' } })} />);
+    const user = userEvent.setup();
+    await user.click(await sinConfigurar());
+    expect(await screen.findByRole('dialog')).toHaveTextContent('No pudimos crear tu cuenta');
+    expect(abrirVentana).not.toHaveBeenCalledWith(expect.stringContaining('ecoclaves'), expect.anything(), expect.anything());
+  });
+});

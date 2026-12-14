@@ -105,6 +105,26 @@ export function leerConfig(env = process.env) {
     throw new Error("PERSONAL_ADAPTER='prueba' solo se admite con NODE_ENV=development o con PORTAL_PERMITIR_ADAPTADOR_PRUEBA=1");
   }
   const modoPrueba = adaptador === 'prueba' && produccion && permisoPrueba;
+  // Alta en ECOclaves (opcional): se activa con ECOCLAVES_ADMIN_URL. El panel /admin solo se alcanza por la red interna.
+  let ecoclaves = null;
+  if (env.ECOCLAVES_ADMIN_URL) {
+    const url = (k, v, soloHttps) => {
+      let u;
+      try { u = new URL(v); } catch { throw new Error(`${k} no es una URL válida`); }
+      if (!(u.protocol === 'https:' || (!soloHttps && u.protocol === 'http:') || (desarrollo && u.protocol === 'http:'))) {
+        throw new Error(`${k} debe ser https`);
+      }
+      return v.replace(/\/+$/, '');
+    };
+    const publica = url('ECOCLAVES_URL', req('ECOCLAVES_URL'), true);
+    ecoclaves = {
+      adminUrl: url('ECOCLAVES_ADMIN_URL', env.ECOCLAVES_ADMIN_URL, false),
+      adminToken: req('ECOCLAVES_ADMIN_TOKEN'),
+      ingresoUrl: publica,
+      registroUrl: env.ECOCLAVES_REGISTRO_URL || `${publica}/#/signup?email={correo}&emailReadonly=true`,
+      timeoutMs: num('ECOCLAVES_TIMEOUT_MS', 5000, 500, 15_000),
+    };
+  }
   return {
     produccion,
     desarrollo,
@@ -130,7 +150,7 @@ export function leerConfig(env = process.env) {
       porIpMin: num('ALTCHA_LIMITE_IP_MIN', 30, 1, LIMITE_MAX),
     },
     // Pedidos por minuto: /api/entrar por sesión y tarjetas con forzar=1 por sesión.
-    pedidos: { entrarMin: num('LIMITE_ENTRAR_MIN', 30, 1, LIMITE_MAX), forzarMin: num('LIMITE_FORZAR_MIN', 60, 1, LIMITE_MAX) },
+    pedidos: { entrarMin: num('LIMITE_ENTRAR_MIN', 30, 1, LIMITE_MAX), forzarMin: num('LIMITE_FORZAR_MIN', 60, 1, LIMITE_MAX), altaMin: num('LIMITE_ALTA_MIN', 5, 1, LIMITE_MAX) },
     purgaSeg: num('PURGA_INTERVALO_SEG', 600, 10, 86_400),
     jtiRetencionDias: num('JTI_RETENCION_DIAS', 30, 1, 3650),
     sesionSegundos: 8 * 3600,
@@ -144,6 +164,7 @@ export function leerConfig(env = process.env) {
     },
     tarjetas: { timeoutMs: num('TARJETAS_TIMEOUT_MS', 3000, 200, 10_000), cacheSeg: num('TARJETAS_CACHE_SEG', 600, 1, 3600) },
     personal: { adaptador, databaseUrl: env.PERSONAL_DATABASE_URL || null },
+    ecoclaves,
     // Despliegue temporal con Personal de PRUEBA en producción: sin semillas, aviso en logs y en la UI.
     modoPrueba,
   };
