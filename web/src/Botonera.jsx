@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Logo, { Cargando } from './Logo.jsx';
-import BotonTema from './BotonTema.jsx';
+import MenuCabecera from './MenuCabecera.jsx';
 import Icono from './Iconos.jsx';
 import { mensaje } from './mensajes.js';
 import misiones from './assets/misiones-gobierno.svg';
@@ -145,12 +145,11 @@ export default function Botonera({ api, sesion, enviar, onSalir, onAdministrar }
     <div className="botonera-pagina">
       <header className="cabecera">
         <Logo className="logo-cabecera" />
-        <div className="acciones">
-          <BotonTema />
+        <MenuCabecera>
           {onAdministrar && <button type="button" className="secundario" onClick={onAdministrar}>Administrar</button>}
           <button type="button" className="secundario" onClick={() => tarjetas && consultar(tarjetas, true)} disabled={pendientes > 0}>Actualizar</button>
           <button type="button" className="secundario" onClick={onSalir}>Cerrar sesión</button>
-        </div>
+        </MenuCabecera>
       </header>
     <main className="botonera">
       <div className="saludo">

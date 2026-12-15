@@ -176,13 +176,19 @@ altcha-widget { display: block; margin-top: 1rem; max-width: 100%;
 }
 @media (prefers-reduced-motion: reduce) { .panel-flor { animation: none; } }
 
-/* En el celular la cabecera entra en una sola fila. */
-@media (max-width: 480px) {
+/* En el celular la cabecera entra en una sola fila y las acciones pasan a un menú hamburguesa. */
+.hamburguesa { display: none; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--texto); cursor: pointer; }
+.hamburguesa:hover { background: var(--suave-verde); }
+.hamburguesa svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu-acciones { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
   .cabecera { flex-wrap: nowrap; padding-inline: .75rem .5rem; }
   .logo-cabecera { --logo: 2rem; gap: .375rem; }
   .logo-cabecera .logo-nombre { display: none; }
-  .acciones { flex-wrap: nowrap; gap: .25rem; }
-  .secundario { padding-inline: .875rem; }
+  .acciones { position: relative; flex-wrap: nowrap; gap: .25rem; }
+  .hamburguesa { display: inline-grid; }
+  .menu-acciones { display: none; position: absolute; right: 0; top: calc(100% + .5rem); z-index: 10; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: .5rem; min-width: 13rem; max-width: calc(100vw - 1.5rem); padding: .75rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 1.25rem; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .35); }
+  .menu-acciones.abierto { display: flex; }
 }
 
 /* SweetAlert2 con la marca: mismo aspecto en todos los sistemas Eco. */

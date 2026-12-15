@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Logo, { Cargando } from './Logo.jsx';
-import BotonTema from './BotonTema.jsx';
+import MenuCabecera from './MenuCabecera.jsx';
 import Icono from './Iconos.jsx';
 import { mensaje } from './mensajes.js';
 
@@ -81,11 +81,10 @@ export default function Admin({ api, onVolver, onSalir }) {
     <div className="botonera-pagina">
       <header className="cabecera">
         <Logo className="logo-cabecera" />
-        <div className="acciones">
-          <BotonTema />
+        <MenuCabecera>
           <button type="button" className="secundario" onClick={onVolver}>Volver a mis sistemas</button>
           <button type="button" className="secundario" onClick={onSalir}>Cerrar sesión</button>
-        </div>
+        </MenuCabecera>
       </header>
       <main className="botonera admin">
         <div className="saludo">
