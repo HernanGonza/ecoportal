@@ -100,17 +100,17 @@ export default function Admin({ api, onVolver, onSalir }) {
           <input id="ad-url" value={form.url} onChange={campo('url')} disabled={ingresoUnico} required={!editando}
             placeholder="ecowiki.ecologia.misiones.gob.ar  ·  10.0.0.50:8080" autoComplete="off" autoCapitalize="none" spellCheck="false" />
           {ingresoUnico && <p className="ayuda">Este sistema tiene ingreso único: su dirección no se cambia desde acá.</p>}
-          <div className="admin-fila">
-            <div>
-              <label htmlFor="ad-nombre">Nombre <span className="opcional">(si lo dejás vacío, sale de la dirección)</span></label>
-              <input id="ad-nombre" value={form.nombre} onChange={campo('nombre')} maxLength={100} autoComplete="off" />
-            </div>
-            <div>
-              <label htmlFor="ad-icono">Ícono</label>
-              <select id="ad-icono" value={form.icono} onChange={campo('icono')}>
-                {ICONOS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
-              </select>
-            </div>
+          <label htmlFor="ad-nombre">Nombre <span className="opcional">(si lo dejás vacío, sale de la dirección)</span></label>
+          <input id="ad-nombre" value={form.nombre} onChange={campo('nombre')} maxLength={100} autoComplete="off" />
+          <span className="admin-etiqueta" id="ad-icono">Ícono</span>
+          <div className="admin-iconos" role="radiogroup" aria-labelledby="ad-icono">
+            {ICONOS.map(([v, n]) => (
+              <button key={v || 'flor'} type="button" role="radio" aria-checked={form.icono === v} title={n}
+                className={form.icono === v ? 'elegido' : ''} onClick={() => setForm((f) => ({ ...f, icono: v }))}>
+                <Icono icono={v} />
+                <span>{n}</span>
+              </button>
+            ))}
           </div>
           <label htmlFor="ad-desc">Descripción <span className="opcional">(opcional)</span></label>
           <input id="ad-desc" value={form.descripcion} onChange={campo('descripcion')} maxLength={500} autoComplete="off" />
