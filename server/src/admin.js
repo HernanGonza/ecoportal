@@ -5,7 +5,8 @@
 import { ErrorUso } from './usuarios.js';
 
 const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ICONOS = ['users', 'book', 'soporte', 'llave', 'correo', 'sol', 'barras', 'fish'];
+const ICONOS = ['users', 'book', 'soporte', 'llave', 'correo', 'sol', 'barras', 'fish',
+  'peso', 'doc', 'calendario', 'mapa', 'hoja', 'engranaje', 'campana', 'escudo'];
 
 /** "10.0.0.5:8080" → http://10.0.0.5:8080 ; "ecoclaves.ecologia.misiones.gob.ar" → https://… ; con esquema, se respeta. */
 export function normalizarDireccion(valor) {

@@ -7,6 +7,8 @@ import { mensaje } from './mensajes.js';
 const ICONOS = [
   ['', 'Flor del Lapacho'], ['users', 'Personas'], ['book', 'Libro'], ['soporte', 'Soporte'], ['llave', 'Llave'],
   ['correo', 'Correo'], ['sol', 'Sol'], ['barras', 'Barras'], ['fish', 'Pez'],
+  ['peso', 'Pesos'], ['doc', 'Documento'], ['calendario', 'Calendario'], ['mapa', 'Mapa'], ['hoja', 'Hoja'],
+  ['engranaje', 'Engranaje'], ['campana', 'Campana'], ['escudo', 'Escudo'],
 ];
 const VACIO = { url: '', nombre: '', descripcion: '', icono: '', solo_para: '' };
 
